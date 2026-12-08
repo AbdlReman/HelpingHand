@@ -15,13 +15,13 @@ export default function DonatePage() {
       <PageHero
         eyebrow="Support a cause"
         title="Make a donation"
-        subtitle="Select a project and amount. We'll show Meezan Bank transfer details so you can complete your contribution securely."
+        subtitle="Follow the steps below. We'll save your intent and show Meezan Bank transfer details."
       />
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-line bg-paper p-8 text-sm text-muted">
+            <div className="rounded-3xl border border-line bg-paper p-8 text-sm text-muted">
               Loading donation form…
             </div>
           }
@@ -29,26 +29,27 @@ export default function DonatePage() {
           <DonateForm />
         </Suspense>
 
-        <aside className="h-fit rounded-2xl border border-line bg-paper p-6">
-          <h2 className="font-display text-2xl text-forest-deep">
+        <aside className="h-fit rounded-3xl border border-line bg-paper p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-forest-deep">
             How donations work
           </h2>
           <ol className="mt-4 space-y-4 text-sm text-muted">
             <li>
-              <span className="font-semibold text-forest">1.</span> Choose a
-              project and amount on the form.
+              <span className="font-semibold text-forest">1.</span> Select a
+              project.
             </li>
             <li>
-              <span className="font-semibold text-forest">2.</span> Submit — we
-              save your intent and show bank details.
+              <span className="font-semibold text-forest">2.</span> Choose your
+              amount.
             </li>
             <li>
-              <span className="font-semibold text-forest">3.</span> Transfer to{" "}
-              <strong>{BANK.bank}</strong> ({BANK.accountTitle}).
+              <span className="font-semibold text-forest">3.</span> Add optional
+              details and confirm.
             </li>
             <li>
-              <span className="font-semibold text-forest">4.</span> Optionally
-              confirm via WhatsApp so we can thank you and update records.
+              <span className="font-semibold text-forest">4.</span> Transfer to{" "}
+              <strong>{BANK.bank}</strong> ({BANK.accountTitle}) and confirm on
+              WhatsApp.
             </li>
           </ol>
           <p className="mt-6 rounded-xl bg-forest-soft px-4 py-3 text-sm text-forest-deep">

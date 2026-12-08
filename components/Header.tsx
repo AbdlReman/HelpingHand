@@ -8,12 +8,11 @@ import { NAV_LINKS } from "@/lib/constants";
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -23,18 +22,10 @@ export function Header() {
     setOpen(false);
   }, [pathname]);
 
-  const overlay = isHome && !scrolled && !open;
-  const linkBase = overlay
-    ? "text-white/85 hover:text-gold-light"
-    : "text-ink/75 hover:text-forest";
-  const linkActive = overlay ? "text-gold-light" : "text-forest font-semibold";
-
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        overlay
-          ? "bg-transparent"
-          : "border-b border-line/60 bg-white/95 shadow-sm backdrop-blur-md"
+      className={`fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-white/95 backdrop-blur-md transition-shadow duration-300 ${
+        scrolled ? "shadow-sm" : ""
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -51,7 +42,9 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${
-                  active ? linkActive : linkBase
+                  active
+                    ? "font-semibold text-forest"
+                    : "text-ink/75 hover:text-forest"
                 }`}
               >
                 {link.label}
@@ -68,11 +61,7 @@ export function Header() {
 
         <button
           type="button"
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-full border xl:hidden ${
-            overlay
-              ? "border-white/40 text-white"
-              : "border-line text-forest"
-          }`}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-forest xl:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}

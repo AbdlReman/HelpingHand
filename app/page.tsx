@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { DonateForm } from "@/components/DonateForm";
 import { IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
 
@@ -121,49 +123,51 @@ const testimonials = [
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative min-h-[92vh] overflow-hidden bg-forest-deep">
-        <Image
-          src={IMAGES.hero}
-          alt="The Helping Hand Community event"
-          fill
-          priority
-          className="object-cover object-center"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-deep/95 via-forest-deep/78 to-forest-deep/35" />
+      {/* Hero — no background image, donation stepper form */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-cream via-white to-forest-soft pt-24">
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="absolute -top-20 right-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
+          <div className="absolute bottom-10 left-0 h-56 w-56 rounded-full bg-forest/10 blur-3xl" />
+        </div>
 
-        <div className="relative mx-auto flex min-h-[92vh] max-w-7xl items-center px-4 pb-28 pt-28 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="animate-fade-up text-sm font-semibold tracking-[0.22em] text-gold uppercase">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16">
+          <div>
+            <p className="animate-fade-up text-sm font-semibold tracking-[0.22em] text-gold-deep uppercase">
               Serve · Support · Build
             </p>
-            <h1 className="animate-fade-up-delay mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="animate-fade-up-delay mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-forest-deep sm:text-5xl lg:text-6xl">
               A helping hand for
-              <span className="block text-gold">communities in Pakistan</span>
+              <span className="block text-forest">communities in Pakistan</span>
             </h1>
-            <p className="animate-fade-up-delay-2 mt-5 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="animate-fade-up-delay-2 mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
               From Blue Area, Islamabad we serve families through clean water,
-              education, healthcare, food support, and livelihoods.
+              education, healthcare, food support, and livelihoods. Start your
+              donation in a few simple steps.
             </p>
             <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
-              <Link href="/donate" className="btn-gold">
-                Donate Now
-              </Link>
-              <Link href="/volunteer" className="btn-outline">
+              <Link href="/volunteer" className="btn-outline-dark">
                 Become a Volunteer
+              </Link>
+              <Link href="/projects" className="btn-primary">
+                View Projects
               </Link>
             </div>
           </div>
-        </div>
 
-        <div className="hero-wave" aria-hidden>
-          <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-            <path
-              fill="#ffffff"
-              d="M0,64 C240,120 480,0 720,40 C960,80 1200,120 1440,48 L1440,120 L0,120 Z"
-            />
-          </svg>
+          <div className="animate-fade-up-delay-2" id="donate">
+            <p className="mb-3 text-center text-sm font-bold tracking-[0.14em] text-forest uppercase lg:text-left">
+              Donate in 3 easy steps
+            </p>
+            <Suspense
+              fallback={
+                <div className="rounded-3xl border border-line bg-white p-8 text-sm text-muted shadow-xl">
+                  Loading donation form…
+                </div>
+              }
+            >
+              <DonateForm compact />
+            </Suspense>
+          </div>
         </div>
       </section>
 
