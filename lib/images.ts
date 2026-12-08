@@ -4,7 +4,8 @@ export const IMAGES = {
   logo: "/images/logo.jpeg",
   favicon: "/images/favicon.ico",
   hero: "/images/founder-event.webp",
-  about: "/images/founder-full.jpeg",
+  about:
+    "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=80",
   founder: "/images/founder-profile.jpg",
   founderEvent: "/images/founder-event.webp",
   founderFull: "/images/founder-full.jpeg",
