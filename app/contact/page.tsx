@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/PageHero";
+import { SITE } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: `Contact ${SITE.name} in Islamabad.`,
+};
+
+export default function ContactPage() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Reach out"
+        title="Contact us"
+        subtitle="We'd love to hear from donors, volunteers, and community partners."
+      />
+
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid gap-6 md:grid-cols-3">
+          <ContactCard
+            title="Visit / Base"
+            body={SITE.location}
+          />
+          <ContactCard
+            title="Phone / WhatsApp"
+            body={SITE.phone}
+            href={`tel:${SITE.phoneTel}`}
+            secondaryHref={`https://wa.me/${SITE.whatsapp}`}
+            secondaryLabel="Chat on WhatsApp"
+          />
+          <ContactCard
+            title="Email"
+            body={SITE.email}
+            href={`mailto:${SITE.email}`}
+          />
+        </div>
+
+        <div className="mt-12 rounded-2xl border border-line bg-paper p-6 sm:p-8">
+          <h2 className="font-display text-3xl text-forest-deep">
+            Prefer a direct conversation?
+          </h2>
+          <p className="mt-3 max-w-2xl text-muted">
+            For partnership proposals, media inquiries, or large donations,
+            contact founder {SITE.founder} at the phone or email above. We
+            typically respond within 1–2 business days.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={`tel:${SITE.phoneTel}`} className="btn-primary">
+              Call Now
+            </a>
+            <a
+              href={`https://wa.me/${SITE.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gold"
+            >
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ContactCard({
+  title,
+  body,
+  href,
+  secondaryHref,
+  secondaryLabel,
+}: {
+  title: string;
+  body: string;
+  href?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-line bg-paper p-6">
+      <p className="text-xs font-semibold tracking-wide text-gold-deep uppercase">
+        {title}
+      </p>
+      {href ? (
+        <a href={href} className="mt-3 block text-lg font-medium text-forest-deep hover:underline">
+          {body}
+        </a>
+      ) : (
+        <p className="mt-3 text-lg font-medium text-forest-deep">{body}</p>
+      )}
+      {secondaryHref && secondaryLabel && (
+        <a
+          href={secondaryHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm font-semibold text-forest hover:underline"
+        >
+          {secondaryLabel}
+        </a>
+      )}
+    </div>
+  );
+}

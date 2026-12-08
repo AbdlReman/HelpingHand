@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Helping Hand Community
 
-## Getting Started
+Community website for **The Helping Hand Community** (Islamabad, Pakistan) — Next.js App Router, TypeScript, Tailwind CSS, MongoDB, and Cloudinary.
 
-First, run the development server:
+## Features
+
+- Static pages: Home, About, Projects, Contact
+- Dynamic **Donate** form → MongoDB + Meezan Bank details + WhatsApp confirm link
+- Dynamic **Volunteer** registration → MongoDB
+- Password-protected **Admin** dashboard (`/admin`) with status updates
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy environment variables:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Fill in `.env.local`:
+
+| Variable | Description |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key (optional for static images) |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret (optional for static images) |
+| `ADMIN_PASSWORD` | Password for `/admin` |
+| `ADMIN_SESSION_SECRET` | Cookie signing secret |
+
+4. Run the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Admin: [http://localhost:3000/admin](http://localhost:3000/admin).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/                 # Routes (App Router)
+components/          # UI (Header, Footer, forms, admin)
+lib/
+  actions/           # Server Actions (donate, volunteer, admin)
+  models/            # Mongoose models
+  auth.ts            # Admin cookie auth
+  cloudinary.ts      # Image URL helpers
+  constants.ts       # Site content, projects, bank details
+  mongodb.ts         # DB connection
+```
 
-## Learn More
+## Images
 
-To learn more about Next.js, take a look at the following resources:
+Project/hero images currently use curated Unsplash URLs (allowed in `next.config.ts`). Replace them in `lib/cloudinary.ts` with your Cloudinary public IDs after uploading assets to a `helping-hand/` folder.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — development
+- `npm run build` — production build
+- `npm start` — start production server

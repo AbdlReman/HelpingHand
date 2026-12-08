@@ -1,0 +1,29 @@
+/** Brand/local images from `/public/images` + Unsplash for cause imagery. */
+
+export const IMAGES = {
+  logo: "/images/logo.jpeg",
+  favicon: "/images/favicon.ico",
+  hero: "/images/founder-event.webp",
+  about: "/images/founder-full.jpeg",
+  founder: "/images/founder-profile.jpg",
+  founderEvent: "/images/founder-event.webp",
+  founderFull: "/images/founder-full.jpeg",
+
+  // Cause images from Unsplash
+  wash: "https://images.unsplash.com/photo-1541544181051-e46607bc7f2b?auto=format&fit=crop&w=1200&q=80",
+  education:
+    "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
+  medical:
+    "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
+  food: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80",
+  care: "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1200&q=80",
+  livelihood:
+    "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80",
+} as const;
+
+export type ImageKey = keyof typeof IMAGES;
+
+export function projectImage(key: string) {
+  if (key in IMAGES) return IMAGES[key as ImageKey];
+  return IMAGES.hero;
+}
