@@ -7,9 +7,7 @@ export function Footer() {
     <footer className="mt-auto bg-forest-deep text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
-          <div className="rounded-xl bg-white/95 p-2 inline-block">
-            <Logo />
-          </div>
+          <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
             {SITE.tagline}. Grassroots community work focused only on Pakistan —
             clean water, education, healthcare, food support & livelihoods.

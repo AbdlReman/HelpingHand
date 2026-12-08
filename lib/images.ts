@@ -1,7 +1,7 @@
 /** Brand/local images from `/public/images` + Unsplash for cause imagery. */
 
 export const IMAGES = {
-  logo: "/images/logo.jpeg",
+  logo: "/images/logo.png",
   favicon: "/images/favicon.ico",
   hero: "/images/founder-event.webp",
   about:
