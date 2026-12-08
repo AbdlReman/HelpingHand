@@ -10,7 +10,7 @@ export const IMAGES = {
   founderFull: "/images/founder-full.jpeg",
 
   // Cause images from Unsplash
-  wash: "https://images.unsplash.com/photo-1541544181051-e46607bc7f2b?auto=format&fit=crop&w=1200&q=80",
+  wash: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=80",
   education:
     "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
   medical:
