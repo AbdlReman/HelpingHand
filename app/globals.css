@@ -30,8 +30,8 @@
   --color-cream: var(--cream);
   --color-paper: var(--paper);
   --color-line: var(--line);
-  --font-sans: var(--font-outfit);
-  --font-display: var(--font-outfit);
+  --font-sans: var(--font-poppins);
+  --font-display: var(--font-poppins);
 }
 
 * {
@@ -45,7 +45,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-poppins), Arial, "Helvetica Neue", Helvetica, sans-serif;
 }
 
 ::selection {
