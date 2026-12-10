@@ -29,6 +29,11 @@ export const SOCIAL_LINKS = [
     href: "https://www.tiktok.com/@founderhamzaaftab",
   },
   {
+    id: "youtube",
+    label: "YouTube",
+    href: "https://www.youtube.com/shorts/w53eKtWfoHc",
+  },
+  {
     id: "whatsapp",
     label: "WhatsApp",
     href: "https://wa.me/923205466410",

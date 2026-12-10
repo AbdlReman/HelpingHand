@@ -63,7 +63,7 @@ export default function ContactPage() {
           <div className="mt-10 border-t border-line pt-8">
             <h3 className="text-lg font-bold text-forest-deep">Follow us</h3>
             <p className="mt-2 text-sm text-muted">
-              Stay updated on Facebook, Instagram, TikTok, and WhatsApp.
+              Stay updated on Facebook, Instagram, TikTok, YouTube, and WhatsApp.
             </p>
             <SocialLinks variant="dark" className="mt-4" />
           </div>
