@@ -6,7 +6,7 @@ type PageHeroProps = {
 
 export function PageHero({ title, subtitle, eyebrow }: PageHeroProps) {
   return (
-    <section className="relative overflow-hidden bg-forest-deep pt-24">
+    <section className="relative overflow-hidden bg-forest-deep pt-[8.5rem]">
       <div className="absolute inset-0 opacity-40" aria-hidden>
         <div className="absolute -right-16 top-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
         <div className="absolute bottom-0 left-10 h-48 w-48 rounded-full bg-forest/40 blur-2xl" />

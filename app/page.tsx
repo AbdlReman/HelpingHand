@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { DonateForm } from "@/components/DonateForm";
+import { HeroQuickDonate } from "@/components/HeroQuickDonate";
 import { IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
 
@@ -171,53 +170,7 @@ const faqItems = [
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-cream via-white to-forest-soft pt-24">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="absolute -top-20 right-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
-          <div className="absolute bottom-10 left-0 h-56 w-56 rounded-full bg-forest/10 blur-3xl" />
-        </div>
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16">
-          <div>
-            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-gold/30 bg-white/80 px-3 py-1 text-xs font-semibold tracking-[0.18em] text-gold-deep uppercase shadow-sm">
-              Islamabad · Serving Pakistan
-            </p>
-            <h1 className="animate-fade-up-delay mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-forest-deep sm:text-5xl lg:text-6xl">
-              A helping hand for
-              <span className="block text-forest">communities in Pakistan</span>
-            </h1>
-            <p className="animate-fade-up-delay-2 mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              From Blue Area, Islamabad we serve families through clean water,
-              education, healthcare, food support, and livelihoods. Start your
-              donation in a few simple steps.
-            </p>
-            <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
-              <Link href="/volunteer" className="btn-outline-dark">
-                Become a Volunteer
-              </Link>
-              <Link href="/projects" className="btn-primary">
-                View Projects
-              </Link>
-            </div>
-          </div>
-
-          <div className="animate-fade-up-delay-2" id="donate">
-            <p className="mb-3 text-center text-sm font-bold tracking-[0.14em] text-forest uppercase lg:text-left">
-              Donate in 3 easy steps
-            </p>
-            <Suspense
-              fallback={
-                <div className="rounded-3xl border border-line bg-white p-8 text-sm text-muted shadow-xl">
-                  Loading donation form…
-                </div>
-              }
-            >
-              <DonateForm compact />
-            </Suspense>
-          </div>
-        </div>
-      </section>
+      <HeroQuickDonate />
 
       {/* Feature bar */}
       <section className="border-y border-line bg-white">

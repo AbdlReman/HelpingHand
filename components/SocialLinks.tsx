@@ -43,10 +43,10 @@ export function SocialLinks({
   const styles =
     variant === "light"
       ? "border-white/20 text-gold-light hover:bg-gold hover:text-ink"
-      : "border-line text-forest hover:bg-forest hover:text-white";
+      : "border-line text-forest hover:border-forest hover:bg-forest hover:text-white";
 
   return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
+    <div className={`flex flex-wrap gap-2 ${className}`}>
       {SOCIAL_LINKS.map((link) => (
         <a
           key={link.id}
@@ -54,7 +54,7 @@ export function SocialLinks({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={link.label}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${styles}`}
+          className={`flex h-9 w-9 items-center justify-center rounded-md border transition ${styles}`}
         >
           {icons[link.id]}
         </a>

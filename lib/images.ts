@@ -3,7 +3,7 @@
 export const IMAGES = {
   logo: "/images/logo.png",
   favicon: "/images/favicon.ico",
-  hero: "/images/founder-event.webp",
+  hero: "https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?auto=format&fit=crop&w=1800&q=80",
   about:
     "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=80",
   founder: "/images/founder.jpeg",

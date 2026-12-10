@@ -53,7 +53,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About Us"
         title="Built on service, rooted in Pakistan"
-        subtitle="A grassroots community initiative serving families through clean water, education, healthcare, food support, and livelihoods."
+        subtitle="A grassroots community initiative serving families through clean water, support, and livelihoods."
       />
 
       {/* Mission */}

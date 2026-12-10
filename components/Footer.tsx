@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { SocialLinks } from "@/components/SocialLinks";
 import { NAV_LINKS, PROJECTS, SITE } from "@/lib/constants";
 
@@ -8,8 +7,8 @@ export function Footer() {
     <footer className="mt-auto bg-forest-deep text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
+          <p className="text-lg font-bold text-gold-light">{SITE.shortName}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">
             {SITE.tagline}. Grassroots community work focused only on Pakistan —
             clean water, education, healthcare, food support & livelihoods.
           </p>
