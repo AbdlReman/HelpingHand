@@ -17,11 +17,7 @@ async function AdminContent() {
 
   const authed = await isAdminAuthenticated();
   if (!authed) {
-    return (
-      <div className="section-pattern flex min-h-[70vh] items-center px-4 py-16">
-        <AdminLoginForm />
-      </div>
-    );
+    return <AdminLoginForm />;
   }
 
   try {
@@ -51,14 +47,14 @@ async function AdminContent() {
   } catch (err) {
     console.error("Admin load error:", err);
     return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <h1 className="font-display text-3xl text-forest-deep">
-          Database unavailable
-        </h1>
-        <p className="mt-3 text-sm text-muted">
-          Could not connect to MongoDB. Check <code>MONGODB_URI</code> in your
-          environment and try again.
-        </p>
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-lg rounded-2xl border border-white/10 bg-[#121a2b] px-6 py-10 text-center">
+          <h1 className="text-2xl font-semibold text-white">Database unavailable</h1>
+          <p className="mt-3 text-sm text-slate-400">
+            Could not connect to MongoDB. Check <code className="text-emerald-300">MONGODB_URI</code>{" "}
+            in your environment and try again.
+          </p>
+        </div>
       </div>
     );
   }
@@ -68,7 +64,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted">
+        <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">
           Loading admin…
         </div>
       }

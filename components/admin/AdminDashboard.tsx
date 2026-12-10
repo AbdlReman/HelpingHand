@@ -1,10 +1,17 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
 import {
   updateDonationStatus,
   updateVolunteerStatus,
   adminLogout,
 } from "@/lib/actions/admin";
+import { SITE } from "@/lib/constants";
 import type { DonationDoc } from "@/lib/models/Donation";
 import type { VolunteerDoc } from "@/lib/models/Volunteer";
+
+type Tab = "overview" | "volunteers" | "donations";
 
 type Props = {
   volunteerCount: number;
@@ -22,6 +29,20 @@ function formatDate(value: Date | string | undefined) {
   });
 }
 
+function statusTone(status: string) {
+  switch (status) {
+    case "active":
+    case "confirmed":
+      return "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30";
+    case "contacted":
+      return "bg-sky-500/15 text-sky-300 ring-sky-500/30";
+    case "closed":
+      return "bg-slate-500/15 text-slate-300 ring-slate-500/30";
+    default:
+      return "bg-amber-500/15 text-amber-300 ring-amber-500/30";
+  }
+}
+
 export function AdminDashboard({
   volunteerCount,
   donationCount,
@@ -29,183 +50,531 @@ export function AdminDashboard({
   volunteers,
   donations,
 }: Props) {
+  const [tab, setTab] = useState<Tab>("overview");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const nav: { id: Tab; label: string; hint: string; icon: React.ReactNode }[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      hint: "Stats & snapshot",
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M4 19V5M4 19h16M8 17V9m4 8V7m4 10v-4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
+      id: "volunteers",
+      label: "Volunteers",
+      hint: `${volunteerCount} total`,
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" strokeLinecap="round" />
+          <circle cx="9.5" cy="7" r="3.5" />
+          <path d="M20 21v-2a3.5 3.5 0 0 0-2.5-3.35M16.5 3.7a3.5 3.5 0 0 1 0 6.6" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      id: "donations",
+      label: "Donations",
+      hint: `${donationCount} intents`,
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 3v18M7.5 8.5c0-1.7 2-3 4.5-3s4.5 1.3 4.5 3-2 3-4.5 3-4.5 1.3-4.5 3 2 3 4.5 3 4.5-1.3 4.5-3" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+  ];
+
+  const titles: Record<Tab, { title: string; subtitle: string }> = {
+    overview: {
+      title: "Overview",
+      subtitle: "Live snapshot of donations and volunteer activity.",
+    },
+    volunteers: {
+      title: "Volunteers",
+      subtitle: "Review registrations and update contact status.",
+    },
+    donations: {
+      title: "Donations",
+      subtitle: "Track donation intents and follow-up status.",
+    },
+  };
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-4xl text-forest-deep">Admin Dashboard</h1>
-          <p className="mt-1 text-sm text-muted">
-            Donations and volunteer registrations from the website.
+    <div className="flex min-h-screen bg-[#0b1220] text-slate-100">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-[#0e1729] lg:flex">
+        <div className="border-b border-white/5 px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-emerald-400/90 uppercase">
+            Admin
           </p>
+          <p className="mt-1 truncate text-sm font-semibold text-white">{SITE.shortName}</p>
         </div>
-        <form action={adminLogout}>
-          <button type="submit" className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-muted hover:bg-white">
-            Sign out
-          </button>
-        </form>
+
+        <nav className="flex-1 space-y-1 px-3 py-4">
+          {nav.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                  active
+                    ? "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/25"
+                    : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                }`}
+              >
+                <span className={active ? "text-emerald-300" : "text-slate-500"}>
+                  {item.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{item.label}</span>
+                  <span className="block truncate text-[11px] opacity-70">{item.hint}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2 border-t border-white/5 p-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M15 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            View website
+          </Link>
+          <form action={adminLogout}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-rose-300/90 transition hover:bg-rose-500/10"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Sign out
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-[min(18rem,88vw)] flex-col border-r border-white/10 bg-[#0e1729] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/5 px-4 py-4">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-emerald-400/90 uppercase">
+                  Admin
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-white">{SITE.shortName}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white"
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <nav className="flex-1 space-y-1 px-3 py-4">
+              {nav.map((item) => {
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setTab(item.id);
+                      setMobileOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      active
+                        ? "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/25"
+                        : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    }`}
+                  >
+                    {item.icon}
+                    <span>
+                      <span className="block text-sm font-medium">{item.label}</span>
+                      <span className="block text-[11px] opacity-70">{item.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="space-y-2 border-t border-white/5 p-4">
+              <Link
+                href="/"
+                className="block rounded-xl px-3 py-2 text-sm text-slate-400 hover:bg-white/5"
+              >
+                View website
+              </Link>
+              <form action={adminLogout}>
+                <button
+                  type="submit"
+                  className="w-full rounded-xl px-3 py-2 text-left text-sm text-rose-300 hover:bg-rose-500/10"
+                >
+                  Sign out
+                </button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0b1220]/90 backdrop-blur-md">
+          <div className="flex items-center gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+              </svg>
+            </button>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-lg font-semibold text-white sm:text-xl">
+                {titles[tab].title}
+              </h1>
+              <p className="truncate text-xs text-slate-400 sm:text-sm">
+                {titles[tab].subtitle}
+              </p>
+            </div>
+            <form action={adminLogout} className="hidden sm:block lg:hidden">
+              <button
+                type="submit"
+                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/5"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {tab === "overview" && (
+            <div className="space-y-8">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Stat label="Total Volunteers" value={String(volunteerCount)} accent="emerald" />
+                <Stat label="Total Donations" value={String(donationCount)} accent="sky" />
+                <Stat
+                  label="Donation Intent (PKR)"
+                  value={donationTotal.toLocaleString()}
+                  accent="amber"
+                />
+              </div>
+
+              <div className="grid gap-6 xl:grid-cols-2">
+                <Panel
+                  title="Latest volunteers"
+                  actionLabel="View all"
+                  onAction={() => setTab("volunteers")}
+                >
+                  {volunteers.slice(0, 5).length === 0 ? (
+                    <Empty message="No volunteer submissions yet." />
+                  ) : (
+                    <ul className="divide-y divide-white/5">
+                      {volunteers.slice(0, 5).map((v) => (
+                        <li
+                          key={String(v._id)}
+                          className="flex items-start justify-between gap-3 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-slate-100">{v.fullName}</p>
+                            <p className="truncate text-xs text-slate-500">
+                              {v.city} · {v.phone}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ${statusTone(v.contactStatus || "new")}`}
+                          >
+                            {v.contactStatus || "new"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Panel>
+
+                <Panel
+                  title="Latest donations"
+                  actionLabel="View all"
+                  onAction={() => setTab("donations")}
+                >
+                  {donations.slice(0, 5).length === 0 ? (
+                    <Empty message="No donation submissions yet." />
+                  ) : (
+                    <ul className="divide-y divide-white/5">
+                      {donations.slice(0, 5).map((d) => (
+                        <li
+                          key={String(d._id)}
+                          className="flex items-start justify-between gap-3 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-slate-100">{d.project}</p>
+                            <p className="truncate text-xs text-slate-500">
+                              {d.donorName || "Anonymous"} · PKR{" "}
+                              {Number(d.amount).toLocaleString()}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ${statusTone(d.status || "new")}`}
+                          >
+                            {d.status || "new"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Panel>
+              </div>
+            </div>
+          )}
+
+          {tab === "volunteers" && (
+            <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b]">
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-white/5 text-left text-[11px] tracking-wider text-slate-500 uppercase">
+                      <th className="px-4 py-3 font-medium">Name</th>
+                      <th className="px-4 py-3 font-medium">Contact</th>
+                      <th className="px-4 py-3 font-medium">City</th>
+                      <th className="px-4 py-3 font-medium">Activities</th>
+                      <th className="px-4 py-3 font-medium">Status</th>
+                      <th className="px-4 py-3 font-medium">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {volunteers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500">
+                          No volunteer submissions yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      volunteers.map((v) => (
+                        <tr
+                          key={String(v._id)}
+                          className="border-b border-white/[0.04] align-top transition hover:bg-white/[0.02]"
+                        >
+                          <td className="px-4 py-3.5">
+                            <p className="font-medium text-slate-100">{v.fullName}</p>
+                            <p className="text-xs text-slate-500">
+                              {v.status} · {v.availability}
+                            </p>
+                            <details className="mt-1.5">
+                              <summary className="cursor-pointer text-xs text-emerald-400/90 hover:text-emerald-300">
+                                Details
+                              </summary>
+                              <p className="mt-1 max-w-xs text-xs text-slate-400">
+                                <strong className="text-slate-300">Why:</strong> {v.reason}
+                              </p>
+                              {v.skills && (
+                                <p className="mt-1 text-xs text-slate-400">
+                                  <strong className="text-slate-300">Skills:</strong> {v.skills}
+                                </p>
+                              )}
+                              <p className="mt-1 text-xs text-slate-400">
+                                Organize: {v.willingToOrganize ? "Yes" : "No"}
+                              </p>
+                            </details>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <p className="text-slate-200">{v.phone}</p>
+                            <p className="text-xs text-slate-500">{v.email}</p>
+                          </td>
+                          <td className="px-4 py-3.5 text-slate-300">{v.city}</td>
+                          <td className="px-4 py-3.5">
+                            <p className="max-w-[180px] text-xs text-slate-400">
+                              {(v.activities || []).join(", ") || "—"}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <form action={updateVolunteerStatus} className="flex flex-col gap-1.5">
+                              <input type="hidden" name="id" value={String(v._id)} />
+                              <select
+                                name="contactStatus"
+                                defaultValue={v.contactStatus || "new"}
+                                className="rounded-lg border border-white/10 bg-[#121a2b] px-2 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500/40"
+                              >
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="active">Active</option>
+                                <option value="closed">Closed</option>
+                              </select>
+                              <button
+                                type="submit"
+                                className="text-left text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                              >
+                                Update
+                              </button>
+                            </form>
+                          </td>
+                          <td className="px-4 py-3.5 text-xs whitespace-nowrap text-slate-500">
+                            {formatDate(v.createdAt as Date)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {tab === "donations" && (
+            <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b]">
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-white/5 text-left text-[11px] tracking-wider text-slate-500 uppercase">
+                      <th className="px-4 py-3 font-medium">Project</th>
+                      <th className="px-4 py-3 font-medium">Amount</th>
+                      <th className="px-4 py-3 font-medium">Donor</th>
+                      <th className="px-4 py-3 font-medium">Message</th>
+                      <th className="px-4 py-3 font-medium">Status</th>
+                      <th className="px-4 py-3 font-medium">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {donations.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500">
+                          No donation submissions yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      donations.map((d) => (
+                        <tr
+                          key={String(d._id)}
+                          className="border-b border-white/[0.04] align-top transition hover:bg-white/[0.02]"
+                        >
+                          <td className="px-4 py-3.5 font-medium text-slate-100">{d.project}</td>
+                          <td className="px-4 py-3.5 whitespace-nowrap text-emerald-300/90">
+                            PKR {Number(d.amount).toLocaleString()}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <p className="text-slate-200">{d.donorName || "Anonymous"}</p>
+                            <p className="text-xs text-slate-500">{d.donorPhone}</p>
+                            <p className="text-xs text-slate-500">{d.donorEmail}</p>
+                          </td>
+                          <td className="max-w-[200px] px-4 py-3.5 text-xs text-slate-400">
+                            {d.message || "—"}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <form action={updateDonationStatus} className="flex flex-col gap-1.5">
+                              <input type="hidden" name="id" value={String(d._id)} />
+                              <select
+                                name="status"
+                                defaultValue={d.status || "new"}
+                                className="rounded-lg border border-white/10 bg-[#121a2b] px-2 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500/40"
+                              >
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="closed">Closed</option>
+                              </select>
+                              <button
+                                type="submit"
+                                className="text-left text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                              >
+                                Update
+                              </button>
+                            </form>
+                          </td>
+                          <td className="px-4 py-3.5 text-xs whitespace-nowrap text-slate-500">
+                            {formatDate(d.createdAt as Date)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </main>
       </div>
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Stat label="Total Volunteers" value={String(volunteerCount)} />
-        <Stat label="Total Donations" value={String(donationCount)} />
-        <Stat
-          label="Donation Intent (PKR)"
-          value={donationTotal.toLocaleString()}
-        />
-      </div>
-
-      <section className="mt-12">
-        <h2 className="font-display text-2xl text-forest-deep">Recent Volunteers</h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-paper">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-line bg-forest-soft/50 text-xs tracking-wide text-muted uppercase">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">City</th>
-                <th className="px-4 py-3">Activities</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Submitted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {volunteers.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-muted">
-                    No volunteer submissions yet.
-                  </td>
-                </tr>
-              )}
-              {volunteers.map((v) => (
-                <tr key={String(v._id)} className="border-b border-line/70 align-top">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{v.fullName}</p>
-                    <p className="text-xs text-muted">{v.status} · {v.availability}</p>
-                    <details className="mt-1">
-                      <summary className="cursor-pointer text-xs text-forest">Details</summary>
-                      <p className="mt-1 max-w-xs text-xs text-muted">
-                        <strong>Why:</strong> {v.reason}
-                      </p>
-                      {v.skills && (
-                        <p className="mt-1 text-xs text-muted">
-                          <strong>Skills:</strong> {v.skills}
-                        </p>
-                      )}
-                      <p className="mt-1 text-xs text-muted">
-                        Organize: {v.willingToOrganize ? "Yes" : "No"}
-                      </p>
-                    </details>
-                  </td>
-                  <td className="px-4 py-3">
-                    <p>{v.phone}</p>
-                    <p className="text-xs text-muted">{v.email}</p>
-                  </td>
-                  <td className="px-4 py-3">{v.city}</td>
-                  <td className="px-4 py-3">
-                    <p className="max-w-[180px] text-xs text-muted">
-                      {(v.activities || []).join(", ") || "—"}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <form action={updateVolunteerStatus} className="flex flex-col gap-1">
-                      <input type="hidden" name="id" value={String(v._id)} />
-                      <select
-                        name="contactStatus"
-                        defaultValue={v.contactStatus || "new"}
-                        className="rounded border border-line px-2 py-1 text-xs"
-                      >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="active">Active</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                      <button type="submit" className="text-xs text-forest underline">
-                        Update
-                      </button>
-                    </form>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                    {formatDate(v.createdAt as Date)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="mt-12 mb-8">
-        <h2 className="font-display text-2xl text-forest-deep">Recent Donations</h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-paper">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-line bg-forest-soft/50 text-xs tracking-wide text-muted uppercase">
-              <tr>
-                <th className="px-4 py-3">Project</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Donor</th>
-                <th className="px-4 py-3">Message</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Submitted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {donations.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-muted">
-                    No donation submissions yet.
-                  </td>
-                </tr>
-              )}
-              {donations.map((d) => (
-                <tr key={String(d._id)} className="border-b border-line/70 align-top">
-                  <td className="px-4 py-3 font-medium text-ink">{d.project}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    PKR {Number(d.amount).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p>{d.donorName || "Anonymous"}</p>
-                    <p className="text-xs text-muted">{d.donorPhone}</p>
-                    <p className="text-xs text-muted">{d.donorEmail}</p>
-                  </td>
-                  <td className="px-4 py-3 max-w-[200px] text-xs text-muted">
-                    {d.message || "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <form action={updateDonationStatus} className="flex flex-col gap-1">
-                      <input type="hidden" name="id" value={String(d._id)} />
-                      <select
-                        name="status"
-                        defaultValue={d.status || "new"}
-                        className="rounded border border-line px-2 py-1 text-xs"
-                      >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                      <button type="submit" className="text-xs text-forest underline">
-                        Update
-                      </button>
-                    </form>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                    {formatDate(d.createdAt as Date)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent: "emerald" | "sky" | "amber";
+}) {
+  const accents = {
+    emerald: "from-emerald-500/20 to-transparent text-emerald-300",
+    sky: "from-sky-500/20 to-transparent text-sky-300",
+    amber: "from-amber-500/20 to-transparent text-amber-300",
+  };
+
   return (
-    <div className="rounded-xl border border-line bg-paper px-5 py-6">
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</p>
-      <p className="font-display mt-2 text-3xl text-forest-deep">{value}</p>
+    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b] px-5 py-5">
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accents[accent]} opacity-60`}
+      />
+      <div className="relative">
+        <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+          {label}
+        </p>
+        <p className="mt-2 text-3xl font-semibold tracking-tight text-white">{value}</p>
+      </div>
     </div>
   );
+}
+
+function Panel({
+  title,
+  actionLabel,
+  onAction,
+  children,
+}: {
+  title: string;
+  actionLabel: string;
+  onAction: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-white/5 bg-[#121a2b]">
+      <div className="flex items-center justify-between border-b border-white/5 px-5 py-3.5">
+        <h2 className="text-sm font-semibold text-slate-100">{title}</h2>
+        <button
+          type="button"
+          onClick={onAction}
+          className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+        >
+          {actionLabel}
+        </button>
+      </div>
+      <div className="px-5 py-1">{children}</div>
+    </section>
+  );
+}
+
+function Empty({ message }: { message: string }) {
+  return <p className="py-8 text-center text-sm text-slate-500">{message}</p>;
 }
