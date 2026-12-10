@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HeroQuickDonate } from "@/components/HeroQuickDonate";
-import { IMAGES, projectImage } from "@/lib/images";
+import { GALLERY_IMAGES, IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
 
-const galleryImages = IMAGES.gallery;
+const galleryImages = GALLERY_IMAGES;
 
 const features = [
   {

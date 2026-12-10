@@ -1,5 +1,14 @@
 /** Brand/local images from `/public/images` + Unsplash for cause imagery. */
 
+export const GALLERY_IMAGES = [
+  "/images/gallery/gallery-1.jpeg",
+  "/images/gallery/gallery-2.jpeg",
+  "/images/gallery/gallery-3.jpeg",
+  "/images/gallery/gallery-4.jpeg",
+  "/images/gallery/gallery-5.jpeg",
+  "/images/gallery/gallery-6.jpeg",
+] as const;
+
 export const IMAGES = {
   logo: "/images/logo.png",
   favicon: "/images/favicon.ico",
@@ -10,14 +19,6 @@ export const IMAGES = {
   founderProfile: "/images/founder-profile.jpg",
   founderEvent: "/images/founder-event.webp",
   founderFull: "/images/founder-full.jpeg",
-  gallery: [
-    "/images/gallery/gallery-1.jpeg",
-    "/images/gallery/gallery-2.jpeg",
-    "/images/gallery/gallery-3.jpeg",
-    "/images/gallery/gallery-4.jpeg",
-    "/images/gallery/gallery-5.jpeg",
-    "/images/gallery/gallery-6.jpeg",
-  ],
 
   // Cause images from Unsplash
   wash: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=80",
@@ -33,7 +34,9 @@ export const IMAGES = {
 
 export type ImageKey = keyof typeof IMAGES;
 
-export function projectImage(key: string) {
-  if (key in IMAGES) return IMAGES[key as ImageKey];
+export function projectImage(key: string): string {
+  if (Object.prototype.hasOwnProperty.call(IMAGES, key)) {
+    return IMAGES[key as ImageKey];
+  }
   return IMAGES.hero;
 }
