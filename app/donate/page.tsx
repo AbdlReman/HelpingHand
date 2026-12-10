@@ -35,19 +35,15 @@ export default function DonatePage() {
           </h2>
           <ol className="mt-4 space-y-4 text-sm text-muted">
             <li>
-              <span className="font-semibold text-forest">1.</span> Select a
-              project.
+              <span className="font-semibold text-forest">1.</span> Select
+              project + amount together.
             </li>
             <li>
-              <span className="font-semibold text-forest">2.</span> Choose your
-              amount.
-            </li>
-            <li>
-              <span className="font-semibold text-forest">3.</span> Add optional
+              <span className="font-semibold text-forest">2.</span> Add optional
               details and confirm.
             </li>
             <li>
-              <span className="font-semibold text-forest">4.</span> Transfer to{" "}
+              <span className="font-semibold text-forest">3.</span> Transfer to{" "}
               <strong>{BANK.bank}</strong> ({BANK.accountTitle}) and confirm on
               WhatsApp.
             </li>

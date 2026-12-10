@@ -17,10 +17,9 @@ import {
 const initial: DonationActionState = { ok: false };
 
 const STEPS = [
-  { id: 1, label: "Project" },
-  { id: 2, label: "Amount" },
-  { id: 3, label: "Details" },
-  { id: 4, label: "Transfer" },
+  { id: 1, label: "Project & Amount" },
+  { id: 2, label: "Details" },
+  { id: 3, label: "Transfer" },
 ] as const;
 
 function initialProject(param: string | null): ProjectId {
@@ -47,8 +46,7 @@ export function DonateForm({ compact = false }: DonateFormProps) {
     amount === "custom" ? Number(customAmount) || 0 : amount;
 
   const selectedProject = PROJECTS.find((p) => p.id === projectId);
-
-  const activeStep = state.ok ? 4 : step;
+  const activeStep = state.ok ? 3 : step;
 
   const whatsappUrl = useMemo(() => {
     if (!state.ok || !state.donation) return null;
@@ -60,15 +58,17 @@ export function DonateForm({ compact = false }: DonateFormProps) {
 
   function goNext() {
     setStepError("");
-    if (step === 1 && !projectId) {
-      setStepError("Please select a project.");
-      return;
+    if (step === 1) {
+      if (!projectId) {
+        setStepError("Please select a project.");
+        return;
+      }
+      if (resolvedAmount < 100) {
+        setStepError("Minimum donation is PKR 100.");
+        return;
+      }
     }
-    if (step === 2 && resolvedAmount < 100) {
-      setStepError("Minimum donation is PKR 100.");
-      return;
-    }
-    setStep((s) => Math.min(s + 1, 3));
+    setStep((s) => Math.min(s + 1, 2));
   }
 
   function goBack() {
@@ -82,11 +82,10 @@ export function DonateForm({ compact = false }: DonateFormProps) {
         compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
       }`}
     >
-      {/* Stepper */}
       <div className="mb-6">
         <div className="flex items-center justify-between gap-1">
           {STEPS.map((item, index) => {
-            const done = activeStep > item.id || (state.ok && item.id <= 4);
+            const done = activeStep > item.id;
             const current = activeStep === item.id;
             return (
               <div key={item.id} className="flex flex-1 items-center">
@@ -98,7 +97,7 @@ export function DonateForm({ compact = false }: DonateFormProps) {
                         : "bg-forest-soft text-muted"
                     }`}
                   >
-                    {done && !current && item.id < 4 ? "✓" : item.id}
+                    {done && !current ? "✓" : item.id}
                   </span>
                   <span
                     className={`hidden text-[10px] font-semibold tracking-wide uppercase sm:block ${
@@ -186,98 +185,88 @@ export function DonateForm({ compact = false }: DonateFormProps) {
           <input type="hidden" name="amount" value={resolvedAmount || ""} />
 
           {step === 1 && (
-            <div>
-              <h3 className="text-lg font-bold text-forest-deep">
-                Select a project
-              </h3>
-              <p className="mt-1 text-sm text-muted">
-                Choose where your donation should go.
-              </p>
-              <div
-                className={`mt-4 grid gap-2 ${
-                  compact ? "sm:grid-cols-2" : "sm:grid-cols-2"
-                }`}
-              >
-                {PROJECTS.map((project) => (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-bold text-forest-deep">
+                  1. Select a project
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  Choose where your donation should go.
+                </p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {PROJECTS.map((project) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => setProjectId(project.id)}
+                      className={`rounded-xl border px-3 py-3 text-left transition ${
+                        projectId === project.id
+                          ? "border-forest bg-forest-soft ring-1 ring-forest"
+                          : "border-line hover:border-forest/40"
+                      }`}
+                    >
+                      <span className="block text-sm font-semibold text-ink">
+                        {project.title}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted">
+                        {project.short}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-forest-deep">
+                  2. Choose amount (PKR)
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {DONATION_AMOUNTS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setAmount(value)}
+                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                        amount === value
+                          ? "border-gold bg-gold text-ink"
+                          : "border-line text-ink hover:border-gold/50"
+                      }`}
+                    >
+                      {value.toLocaleString()}
+                    </button>
+                  ))}
                   <button
-                    key={project.id}
                     type="button"
-                    onClick={() => setProjectId(project.id)}
-                    className={`rounded-xl border px-3 py-3 text-left transition ${
-                      projectId === project.id
-                        ? "border-forest bg-forest-soft ring-1 ring-forest"
-                        : "border-line hover:border-forest/40"
+                    onClick={() => setAmount("custom")}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                      amount === "custom"
+                        ? "border-gold bg-gold text-ink"
+                        : "border-line text-ink hover:border-gold/50"
                     }`}
                   >
-                    <span className="block text-sm font-semibold text-ink">
-                      {project.title}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-muted">
-                      {project.short}
-                    </span>
+                    Custom
                   </button>
-                ))}
+                </div>
+                {amount === "custom" && (
+                  <input
+                    type="number"
+                    min={100}
+                    placeholder="Enter custom amount"
+                    value={customAmount}
+                    onChange={(e) => setCustomAmount(e.target.value)}
+                    className="input-field mt-3"
+                  />
+                )}
+                {resolvedAmount > 0 && (
+                  <p className="mt-3 text-sm font-semibold text-forest">
+                    Selected: PKR {resolvedAmount.toLocaleString()}
+                  </p>
+                )}
               </div>
             </div>
           )}
 
           {step === 2 && (
-            <div>
-              <h3 className="text-lg font-bold text-forest-deep">
-                Choose amount (PKR)
-              </h3>
-              <p className="mt-1 text-sm text-muted">
-                Supporting:{" "}
-                <span className="font-semibold text-forest">
-                  {selectedProject?.title}
-                </span>
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {DONATION_AMOUNTS.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setAmount(value)}
-                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                      amount === value
-                        ? "border-gold bg-gold text-ink"
-                        : "border-line text-ink hover:border-gold/50"
-                    }`}
-                  >
-                    {value.toLocaleString()}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setAmount("custom")}
-                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    amount === "custom"
-                      ? "border-gold bg-gold text-ink"
-                      : "border-line text-ink hover:border-gold/50"
-                  }`}
-                >
-                  Custom
-                </button>
-              </div>
-              {amount === "custom" && (
-                <input
-                  type="number"
-                  min={100}
-                  placeholder="Enter custom amount"
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  className="input-field mt-4"
-                />
-              )}
-              {resolvedAmount > 0 && (
-                <p className="mt-4 text-sm font-semibold text-forest">
-                  Selected: PKR {resolvedAmount.toLocaleString()}
-                </p>
-              )}
-            </div>
-          )}
-
-          {step === 3 && (
             <div>
               <h3 className="text-lg font-bold text-forest-deep">Your details</h3>
               <p className="mt-1 text-sm text-muted">
@@ -348,7 +337,7 @@ export function DonateForm({ compact = false }: DonateFormProps) {
               <span />
             )}
 
-            {step < 3 ? (
+            {step < 2 ? (
               <button type="button" onClick={goNext} className="btn-gold !py-2.5">
                 Continue
               </button>
