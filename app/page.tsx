@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GallerySection } from "@/components/GallerySection";
 import { HeroQuickDonate } from "@/components/HeroQuickDonate";
-import { GALLERY_IMAGES, IMAGES, projectImage } from "@/lib/images";
+import { IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
-
-const galleryImages = GALLERY_IMAGES;
 
 const features = [
   {
@@ -366,44 +365,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Gallery */}
-      <section className="bg-cream/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
-              Gallery
-            </p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
-              Moments from the field
-            </h2>
-            <p className="mt-3 text-muted">
-              A glimpse of our community work, volunteers, and families we serve.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-            {galleryImages.map((src, index) => (
-              <div
-                key={src}
-                className={`group relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${
-                  index === 0 || index === 3
-                    ? "md:row-span-1 aspect-[4/3]"
-                    : "aspect-[4/3]"
-                }`}
-              >
-                <Image
-                  src={src}
-                  alt={`Community gallery photo ${index + 1}`}
-                  fill
-                  className="object-cover transition duration-500 group-hover:scale-105"
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-forest-deep/0 transition group-hover:bg-forest-deep/15" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <GallerySection />
 
       {/* Projects */}
       <section className="bg-white py-16 sm:py-20">
