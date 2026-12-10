@@ -69,11 +69,42 @@ const services = [
   },
 ];
 
+const impactStats = [
+  { value: "6+", label: "Active Projects" },
+  { value: "100%", label: "Pakistan Focused" },
+  { value: "Islamabad", label: "Community Base" },
+  { value: "Open", label: "Volunteer Roles" },
+];
+
 const reasons = [
   "Transparent project-based donations",
   "Volunteer-powered community delivery",
   "Focused only on Pakistan",
   "Founder-led accountability from Islamabad",
+];
+
+const involveOptions = [
+  {
+    title: "Donate",
+    text: "Support a project with a secure bank transfer. Every amount goes to a clear cause.",
+    href: "/donate",
+    cta: "Donate Now",
+    accent: "gold" as const,
+  },
+  {
+    title: "Volunteer",
+    text: "Join food drives, medical camps, education support, and community outreach.",
+    href: "/volunteer",
+    cta: "Join as Volunteer",
+    accent: "forest" as const,
+  },
+  {
+    title: "Partner With Us",
+    text: "Collaborate on campaigns, sponsorships, or local community activities.",
+    href: "/contact",
+    cta: "Contact Us",
+    accent: "forest" as const,
+  },
 ];
 
 const steps = [
@@ -120,10 +151,25 @@ const testimonials = [
   },
 ];
 
+const faqItems = [
+  {
+    q: "Where do donations go?",
+    a: "You choose a project — WASH, education, medical camps, food, orphan care, or livelihoods — and we route support accordingly.",
+  },
+  {
+    q: "How do I transfer funds?",
+    a: "After submitting the form, transfer to HAMZA AFTAB (Meezan Bank) and optionally confirm on WhatsApp.",
+  },
+  {
+    q: "Can students volunteer?",
+    a: "Yes. Students, working professionals, and others can register with their availability and skills.",
+  },
+];
+
 export default function HomePage() {
   return (
     <>
-      {/* Hero — no background image, donation stepper form */}
+      {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-cream via-white to-forest-soft pt-24">
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           <div className="absolute -top-20 right-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
@@ -132,10 +178,10 @@ export default function HomePage() {
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16">
           <div>
-            <p className="animate-fade-up text-sm font-semibold tracking-[0.22em] text-gold-deep uppercase">
-              Serve · Support · Build
+            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-gold/30 bg-white/80 px-3 py-1 text-xs font-semibold tracking-[0.18em] text-gold-deep uppercase shadow-sm">
+              Islamabad · Serving Pakistan
             </p>
-            <h1 className="animate-fade-up-delay mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-forest-deep sm:text-5xl lg:text-6xl">
+            <h1 className="animate-fade-up-delay mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-forest-deep sm:text-5xl lg:text-6xl">
               A helping hand for
               <span className="block text-forest">communities in Pakistan</span>
             </h1>
@@ -172,7 +218,7 @@ export default function HomePage() {
       </section>
 
       {/* Feature bar */}
-      <section className="relative z-10 -mt-2 bg-white">
+      <section className="border-y border-line bg-white">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8 lg:py-10">
           {features.map((item) => (
             <div key={item.title} className="flex items-center gap-4">
@@ -183,6 +229,35 @@ export default function HomePage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* NEW: Impact stats */}
+      <section className="bg-forest-deep py-14 text-white sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              Our Impact Focus
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Building hope where it matters
+            </h2>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {impactStats.map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-3xl border border-white/10 bg-white/5 px-6 py-8 text-center backdrop-blur-sm transition hover:border-gold/40 hover:bg-white/10"
+              >
+                <p className="text-3xl font-extrabold text-gold sm:text-4xl">
+                  {stat.value}
+                </p>
+                <p className="mt-2 text-sm font-medium text-white/75">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -203,8 +278,11 @@ export default function HomePage() {
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service) => (
-              <article key={service.title} className="group text-center">
-                <div className="relative mx-auto aspect-[4/3] overflow-hidden rounded-3xl">
+              <article
+                key={service.title}
+                className="group overflow-hidden rounded-3xl border border-line bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                   <Image
                     src={service.image}
                     alt={service.title}
@@ -212,19 +290,21 @@ export default function HomePage() {
                     className="object-cover transition duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, 25vw"
                   />
-                  <div className="absolute inset-0 bg-forest-deep/25" />
+                  <div className="absolute inset-0 bg-forest-deep/20" />
                   <span className="icon-circle absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 5v14M5 12h14" />
                     </svg>
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-forest-deep">
-                  {service.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {service.text}
-                </p>
+                <div className="px-2 py-4 text-center">
+                  <h3 className="text-xl font-bold text-forest-deep">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {service.text}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
@@ -266,7 +346,7 @@ export default function HomePage() {
             <div className="absolute inset-0 overflow-hidden rounded-full border-[6px] border-gold/70 shadow-2xl">
               <Image
                 src={IMAGES.about}
-                alt={SITE.founder}
+                alt="Community service"
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 90vw, 40vw"
@@ -276,7 +356,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Projects / Fleet style */}
+      {/* Projects */}
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -290,8 +370,11 @@ export default function HomePage() {
 
           <div className="mt-12 grid gap-8 md:grid-cols-3">
             {PROJECTS.slice(0, 3).map((project) => (
-              <article key={project.id} className="group">
-                <div className="relative aspect-[16/11] overflow-hidden rounded-3xl">
+              <article
+                key={project.id}
+                className="group overflow-hidden rounded-3xl border border-line bg-cream/40 p-3 shadow-sm transition hover:shadow-lg"
+              >
+                <div className="relative aspect-[16/11] overflow-hidden rounded-2xl">
                   <Image
                     src={projectImage(project.imageKey)}
                     alt={project.title}
@@ -300,18 +383,20 @@ export default function HomePage() {
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-forest-deep">
-                  {project.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {project.short}
-                </p>
-                <Link
-                  href={`/donate?project=${project.id}`}
-                  className="mt-3 inline-flex text-sm font-semibold text-gold-deep hover:text-forest"
-                >
-                  Donate to this project →
-                </Link>
+                <div className="px-2 py-4">
+                  <h3 className="text-xl font-bold text-forest-deep">
+                    {project.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {project.short}
+                  </p>
+                  <Link
+                    href={`/donate?project=${project.id}`}
+                    className="mt-3 inline-flex text-sm font-semibold text-gold-deep hover:text-forest"
+                  >
+                    Donate to this project →
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
@@ -319,6 +404,110 @@ export default function HomePage() {
           <div className="mt-12 text-center">
             <Link href="/projects" className="btn-outline-dark">
               View All Projects
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: Get involved */}
+      <section className="bg-cream/70 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              Get Involved
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+              Three ways to lend a hand
+            </h2>
+            <p className="mt-3 text-muted">
+              Whether you give time, funds, or connections — there is a place for you.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {involveOptions.map((option) => (
+              <article
+                key={option.title}
+                className="flex flex-col rounded-3xl border border-line bg-white p-7 shadow-sm"
+              >
+                <span
+                  className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-extrabold ${
+                    option.accent === "gold"
+                      ? "bg-gold text-ink"
+                      : "bg-forest-soft text-forest"
+                  }`}
+                >
+                  {option.title.slice(0, 1)}
+                </span>
+                <h3 className="text-xl font-bold text-forest-deep">
+                  {option.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
+                  {option.text}
+                </p>
+                <Link
+                  href={option.href}
+                  className={`mt-6 ${
+                    option.accent === "gold" ? "btn-gold" : "btn-primary"
+                  } !py-2.5 text-sm`}
+                >
+                  {option.cta}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: Volunteer spotlight */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl">
+            <Image
+              src={IMAGES.founderEvent}
+              alt="Volunteers serving the community"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/70 via-transparent to-transparent" />
+            <div className="absolute right-5 bottom-5 left-5 rounded-2xl bg-white/95 p-4 shadow-lg">
+              <p className="text-sm font-bold text-forest-deep">
+                Volunteers make every drive possible
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                Food distribution · Medical camps · Education support
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              Volunteer With Us
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+              Your time can change a family&apos;s day
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-muted">
+              Register once and join upcoming activities across Islamabad and
+              beyond. Flexible roles for students and working professionals.
+            </p>
+            <ul className="mt-6 space-y-3 text-sm text-muted">
+              {[
+                "Weekend and evening opportunities",
+                "Field support and event organization",
+                "Skills-based roles welcome",
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-3">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gold text-xs font-bold text-forest-deep">
+                    ✓
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/volunteer" className="btn-primary mt-8">
+              Register as Volunteer
             </Link>
           </div>
         </div>
@@ -340,17 +529,20 @@ export default function HomePage() {
             {testimonials.map((item) => (
               <figure
                 key={item.name + item.place}
-                className="rounded-3xl border border-line bg-white p-6 shadow-sm"
+                className="rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md"
               >
-                <div className="flex gap-1 text-gold" aria-label="5 star rating">
+                <p className="text-4xl leading-none text-gold/70" aria-hidden>
+                  “
+                </p>
+                <div className="mt-2 flex gap-1 text-gold" aria-label="5 star rating">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <span key={i}>★</span>
                   ))}
                 </div>
                 <blockquote className="mt-4 text-sm leading-relaxed text-muted">
-                  “{item.quote}”
+                  {item.quote}
                 </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-4">
                   <span
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest-soft text-forest"
                     aria-hidden
@@ -413,12 +605,43 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="bg-white pb-16 sm:pb-20">
+      {/* NEW: FAQ */}
+      <section className="bg-cream/60 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2rem] bg-forest-deep text-white">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              FAQ
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+              Common questions
+            </h2>
+          </div>
+          <div className="mx-auto mt-10 max-w-3xl space-y-4">
+            {faqItems.map((item) => (
+              <details
+                key={item.q}
+                className="group rounded-2xl border border-line bg-white px-5 py-4 shadow-sm open:shadow-md"
+              >
+                <summary className="cursor-pointer list-none text-left text-base font-bold text-forest-deep marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center justify-between gap-4">
+                    {item.q}
+                    <span className="text-gold transition group-open:rotate-45">+</span>
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-forest-deep text-white shadow-xl">
+            <div className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/20 blur-3xl" aria-hidden />
             <div className="grid items-center lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="px-8 py-12 sm:px-12 sm:py-14">
+              <div className="relative px-8 py-12 sm:px-12 sm:py-14">
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
                   Ready to make a difference today?
                 </h2>
@@ -438,10 +661,10 @@ export default function HomePage() {
               <div className="relative hidden h-full min-h-[280px] lg:block">
                 <div className="absolute inset-y-0 right-0 w-[115%] overflow-hidden rounded-l-[999px]">
                   <Image
-                    src={IMAGES.founderEvent}
+                    src={IMAGES.founderFull}
                     alt="Community gathering"
                     fill
-                    className="object-cover"
+                    className="object-cover object-top"
                     sizes="40vw"
                   />
                 </div>
