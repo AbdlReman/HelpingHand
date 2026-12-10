@@ -145,7 +145,7 @@ export default function AboutPage() {
             <div className="absolute -inset-3 rounded-[2rem] border border-gold/40" />
             <div className="relative h-full overflow-hidden rounded-[2rem]">
               <Image
-                src={IMAGES.founderFull}
+                src={IMAGES.founder}
                 alt={SITE.founder}
                 fill
                 className="object-cover object-top"

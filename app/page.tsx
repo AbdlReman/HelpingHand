@@ -5,6 +5,8 @@ import { DonateForm } from "@/components/DonateForm";
 import { IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
 
+const galleryImages = IMAGES.gallery;
+
 const features = [
   {
     title: "Pakistan Focused",
@@ -352,6 +354,100 @@ export default function HomePage() {
                 sizes="(max-width: 1024px) 90vw, 40vw"
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Meet the Founder */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              Leadership
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+              Meet the Founder
+            </h2>
+          </div>
+
+          <div className="mx-auto mt-12 grid max-w-5xl items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-line bg-cream/50 shadow-xl">
+              <div className="relative aspect-[3/4]">
+                <Image
+                  src={IMAGES.founder}
+                  alt={`${SITE.founder} — Founder of ${SITE.name}`}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 1024px) 90vw, 40vw"
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm font-bold tracking-[0.16em] text-gold uppercase">
+                Founder
+              </p>
+              <h3 className="mt-2 text-3xl font-extrabold text-forest-deep sm:text-4xl">
+                {SITE.founder}
+              </h3>
+              <p className="mt-5 text-base leading-relaxed text-muted">
+                Introducing Hamza Aftab, the visionary Founder of The Helping
+                Hand Community. With his passion for humanity, dedication and
+                commitment to serve those in need, he laid the foundation of
+                this community to make a positive difference. His leadership
+                inspires us all to work together for a better tomorrow.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-forest">
+                {SITE.name} | Together We Can Make a Difference.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/about" className="btn-primary">
+                  About Us
+                </Link>
+                <Link href="/contact" className="btn-outline-dark">
+                  Contact Founder
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="bg-cream/70 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+              Gallery
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+              Moments from the field
+            </h2>
+            <p className="mt-3 text-muted">
+              A glimpse of our community work, volunteers, and families we serve.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {galleryImages.map((src, index) => (
+              <div
+                key={src}
+                className={`group relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${
+                  index === 0 || index === 3
+                    ? "md:row-span-1 aspect-[4/3]"
+                    : "aspect-[4/3]"
+                }`}
+              >
+                <Image
+                  src={src}
+                  alt={`Community gallery photo ${index + 1}`}
+                  fill
+                  className="object-cover transition duration-500 group-hover:scale-105"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                />
+                <div className="absolute inset-0 bg-forest-deep/0 transition group-hover:bg-forest-deep/15" />
+              </div>
+            ))}
           </div>
         </div>
       </section>

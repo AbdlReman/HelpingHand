@@ -6,9 +6,18 @@ export const IMAGES = {
   hero: "/images/founder-event.webp",
   about:
     "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=80",
-  founder: "/images/founder-profile.jpg",
+  founder: "/images/founder.jpeg",
+  founderProfile: "/images/founder-profile.jpg",
   founderEvent: "/images/founder-event.webp",
   founderFull: "/images/founder-full.jpeg",
+  gallery: [
+    "/images/gallery/gallery-1.jpeg",
+    "/images/gallery/gallery-2.jpeg",
+    "/images/gallery/gallery-3.jpeg",
+    "/images/gallery/gallery-4.jpeg",
+    "/images/gallery/gallery-5.jpeg",
+    "/images/gallery/gallery-6.jpeg",
+  ],
 
   // Cause images from Unsplash
   wash: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=80",
