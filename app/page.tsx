@@ -351,14 +351,20 @@ export default function HomePage() {
                   “{item.quote}”
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="relative h-11 w-11 overflow-hidden rounded-full">
-                    <Image
-                      src={IMAGES.founder}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="44px"
-                    />
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest-soft text-forest"
+                    aria-hidden
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" />
+                      <path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
                   </span>
                   <div>
                     <p className="text-sm font-bold text-ink">{item.name}</p>
