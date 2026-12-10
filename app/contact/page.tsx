@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
+import { SocialLinks } from "@/components/SocialLinks";
 import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ export default function ContactPage() {
         </div>
 
         <div className="mt-12 rounded-2xl border border-line bg-paper p-6 sm:p-8">
-          <h2 className="font-display text-3xl text-forest-deep">
+          <h2 className="text-3xl font-extrabold text-forest-deep">
             Prefer a direct conversation?
           </h2>
           <p className="mt-3 max-w-2xl text-muted">
@@ -50,13 +51,21 @@ export default function ContactPage() {
               Call Now
             </a>
             <a
-              href={`https://wa.me/${SITE.whatsapp}`}
+              href="https://wa.me/923205466410"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-gold"
             >
               WhatsApp
             </a>
+          </div>
+
+          <div className="mt-10 border-t border-line pt-8">
+            <h3 className="text-lg font-bold text-forest-deep">Follow us</h3>
+            <p className="mt-2 text-sm text-muted">
+              Stay updated on Facebook, Instagram, TikTok, and WhatsApp.
+            </p>
+            <SocialLinks variant="dark" className="mt-4" />
           </div>
         </div>
       </section>

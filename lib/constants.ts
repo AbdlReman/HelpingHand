@@ -12,6 +12,29 @@ export const SITE = {
   whatsapp: "923155427730",
 } as const;
 
+export const SOCIAL_LINKS = [
+  {
+    id: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/share/1eG7h8i2HG/?mibextid=wwXIfr",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    href: "https://www.instagram.com/the_helping_hand_community",
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    href: "https://www.tiktok.com/@founderhamzaaftab",
+  },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    href: "https://wa.me/923205466410",
+  },
+] as const;
+
 export const BANK = {
   bank: "Meezan Bank",
   accountTitle: "HAMZA AFTAB",
