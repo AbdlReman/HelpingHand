@@ -192,7 +192,7 @@ export function DonateForm({
               className="btn-outline-dark"
               onClick={() => window.location.reload()}
             >
-              Donate Again
+              Done
             </button>
           </div>
         </div>
