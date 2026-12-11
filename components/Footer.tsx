@@ -78,7 +78,18 @@ export function Footer() {
 
       <div className="border-t border-white/10 bg-black/20">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-4 text-xs text-white/50 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>© 2026 {SITE.name}. All rights reserved.</p>
+          <p>
+            © 2026 {SITE.name}. All rights reserved.
+            <span className="mx-2 text-white/25">·</span>
+            <a
+              href="https://devtyx.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/45 hover:text-white/80"
+            >
+              Design by DEVTYX
+            </a>
+          </p>
           <div className="flex gap-4">
             <Link href="/contact" className="hover:text-white/80">
               Privacy
