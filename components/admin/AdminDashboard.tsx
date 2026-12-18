@@ -1,15 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   updateDonationStatus,
   updateVolunteerStatus,
+  updateDonation,
+  updateVolunteer,
+  deleteDonation,
+  deleteVolunteer,
   adminLogout,
+  type AdminMutationState,
 } from "@/lib/actions/admin";
-import { SITE } from "@/lib/constants";
+import {
+  PROJECTS,
+  SITE,
+  VOLUNTEER_ACTIVITIES,
+  VOLUNTEER_STATUSES,
+} from "@/lib/constants";
 import type { DonationDoc } from "@/lib/models/Donation";
 import type { VolunteerDoc } from "@/lib/models/Volunteer";
+
+const fieldClass =
+  "mt-1 w-full rounded-lg border border-white/10 bg-[#0b1220] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/40";
+const labelClass = "block text-xs font-medium text-slate-400";
+const initialMutation: AdminMutationState = {};
 
 type Tab = "overview" | "volunteers" | "donations";
 
@@ -52,6 +67,17 @@ export function AdminDashboard({
 }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [editingVolunteer, setEditingVolunteer] = useState<VolunteerDoc | null>(
+    null,
+  );
+  const [editingDonation, setEditingDonation] = useState<DonationDoc | null>(
+    null,
+  );
+  const [deleting, setDeleting] = useState<{
+    kind: "volunteer" | "donation";
+    id: string;
+    label: string;
+  } | null>(null);
 
   const nav: { id: Tab; label: string; hint: string; icon: React.ReactNode }[] = [
     {
@@ -95,11 +121,11 @@ export function AdminDashboard({
     },
     volunteers: {
       title: "Volunteers",
-      subtitle: "Review registrations and update contact status.",
+      subtitle: "Review, edit, or delete volunteer registrations.",
     },
     donations: {
       title: "Donations",
-      subtitle: "Track donation intents and follow-up status.",
+      subtitle: "Review, edit, or delete donation records.",
     },
   };
 
@@ -360,12 +386,13 @@ export function AdminDashboard({
                       <th className="px-4 py-3 font-medium">Activities</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                       <th className="px-4 py-3 font-medium">Submitted</th>
+                      <th className="px-4 py-3 font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {volunteers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500">
+                        <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
                           No volunteer submissions yet.
                         </td>
                       </tr>
@@ -431,6 +458,30 @@ export function AdminDashboard({
                           <td className="px-4 py-3.5 text-xs whitespace-nowrap text-slate-500">
                             {formatDate(v.createdAt as Date)}
                           </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex flex-col gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setEditingVolunteer(v)}
+                                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-white/5"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDeleting({
+                                    kind: "volunteer",
+                                    id: String(v._id),
+                                    label: v.fullName,
+                                  })
+                                }
+                                className="rounded-lg border border-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/10"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))
                     )}
@@ -452,12 +503,13 @@ export function AdminDashboard({
                       <th className="px-4 py-3 font-medium">Message</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                       <th className="px-4 py-3 font-medium">Submitted</th>
+                      <th className="px-4 py-3 font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {donations.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500">
+                        <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
                           No donation submissions yet.
                         </td>
                       </tr>
@@ -503,6 +555,30 @@ export function AdminDashboard({
                           <td className="px-4 py-3.5 text-xs whitespace-nowrap text-slate-500">
                             {formatDate(d.createdAt as Date)}
                           </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex flex-col gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setEditingDonation(d)}
+                                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-white/5"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDeleting({
+                                    kind: "donation",
+                                    id: String(d._id),
+                                    label: `${d.donorName || "Anonymous"} · PKR ${Number(d.amount).toLocaleString()}`,
+                                  })
+                                }
+                                className="rounded-lg border border-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/10"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))
                     )}
@@ -513,6 +589,25 @@ export function AdminDashboard({
           )}
         </main>
       </div>
+
+      {editingVolunteer && (
+        <VolunteerEditModal
+          volunteer={editingVolunteer}
+          onClose={() => setEditingVolunteer(null)}
+        />
+      )}
+      {editingDonation && (
+        <DonationEditModal
+          donation={editingDonation}
+          onClose={() => setEditingDonation(null)}
+        />
+      )}
+      {deleting && (
+        <DeleteConfirmModal
+          target={deleting}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 }
@@ -577,4 +672,388 @@ function Panel({
 
 function Empty({ message }: { message: string }) {
   return <p className="py-8 text-center text-sm text-slate-500">{message}</p>;
+}
+
+function ModalShell({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <button
+        type="button"
+        aria-label="Close"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#121a2b] p-5 shadow-2xl sm:p-6">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h2 className="text-lg font-semibold text-white">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-white/5 hover:text-white"
+          >
+            Close
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function VolunteerEditModal({
+  volunteer,
+  onClose,
+}: {
+  volunteer: VolunteerDoc;
+  onClose: () => void;
+}) {
+  const [state, action, pending] = useActionState(
+    updateVolunteer,
+    initialMutation,
+  );
+  const selected = new Set(volunteer.activities || []);
+
+  useEffect(() => {
+    if (state.ok) onClose();
+  }, [state.ok, onClose]);
+
+  return (
+    <ModalShell title="Edit volunteer" onClose={onClose}>
+      <form action={action} className="grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="id" value={String(volunteer._id)} />
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Full name</span>
+          <input
+            name="fullName"
+            required
+            defaultValue={volunteer.fullName}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Phone</span>
+          <input
+            name="phone"
+            required
+            defaultValue={volunteer.phone}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Email</span>
+          <input
+            name="email"
+            type="email"
+            required
+            defaultValue={volunteer.email}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>City</span>
+          <input
+            name="city"
+            required
+            defaultValue={volunteer.city}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Current status</span>
+          <select
+            name="status"
+            defaultValue={volunteer.status}
+            className={fieldClass}
+          >
+            {VOLUNTEER_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Availability</span>
+          <input
+            name="availability"
+            required
+            defaultValue={volunteer.availability}
+            className={fieldClass}
+          />
+        </label>
+        <fieldset className="sm:col-span-2">
+          <legend className={labelClass}>Activities</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {VOLUNTEER_ACTIVITIES.map((activity) => (
+              <label
+                key={activity}
+                className="flex items-center gap-2 text-sm text-slate-300"
+              >
+                <input
+                  type="checkbox"
+                  name="activities"
+                  value={activity}
+                  defaultChecked={selected.has(activity)}
+                  className="rounded border-white/20 bg-[#0b1220]"
+                />
+                {activity}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Reason</span>
+          <textarea
+            name="reason"
+            required
+            rows={3}
+            defaultValue={volunteer.reason}
+            className={fieldClass}
+          />
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Skills</span>
+          <textarea
+            name="skills"
+            rows={2}
+            defaultValue={volunteer.skills || ""}
+            className={fieldClass}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-300 sm:col-span-2">
+          <input
+            type="checkbox"
+            name="willingToOrganize"
+            value="yes"
+            defaultChecked={Boolean(volunteer.willingToOrganize)}
+          />
+          Willing to organize
+        </label>
+        <label>
+          <span className={labelClass}>Contact status</span>
+          <select
+            name="contactStatus"
+            defaultValue={volunteer.contactStatus || "new"}
+            className={fieldClass}
+          >
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="active">Active</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Admin notes</span>
+          <textarea
+            name="notes"
+            rows={2}
+            defaultValue={volunteer.notes || ""}
+            className={fieldClass}
+          />
+        </label>
+        {state.error && (
+          <p className="sm:col-span-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+            {state.error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2 sm:col-span-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-[#04140e] hover:bg-emerald-400 disabled:opacity-60"
+          >
+            {pending ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+function DonationEditModal({
+  donation,
+  onClose,
+}: {
+  donation: DonationDoc;
+  onClose: () => void;
+}) {
+  const [state, action, pending] = useActionState(
+    updateDonation,
+    initialMutation,
+  );
+
+  useEffect(() => {
+    if (state.ok) onClose();
+  }, [state.ok, onClose]);
+
+  return (
+    <ModalShell title="Edit donation" onClose={onClose}>
+      <form action={action} className="grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="id" value={String(donation._id)} />
+        <label>
+          <span className={labelClass}>Project</span>
+          <select
+            name="projectId"
+            defaultValue={donation.projectId}
+            className={fieldClass}
+          >
+            {PROJECTS.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className={labelClass}>Amount (PKR)</span>
+          <input
+            name="amount"
+            type="number"
+            min={100}
+            required
+            defaultValue={donation.amount}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Donor name</span>
+          <input
+            name="donorName"
+            defaultValue={donation.donorName || ""}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Phone</span>
+          <input
+            name="donorPhone"
+            defaultValue={donation.donorPhone || ""}
+            className={fieldClass}
+          />
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Email</span>
+          <input
+            name="donorEmail"
+            type="email"
+            defaultValue={donation.donorEmail || ""}
+            className={fieldClass}
+          />
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Message</span>
+          <textarea
+            name="message"
+            rows={3}
+            defaultValue={donation.message || ""}
+            className={fieldClass}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Status</span>
+          <select
+            name="status"
+            defaultValue={donation.status || "new"}
+            className={fieldClass}
+          >
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Admin notes</span>
+          <textarea
+            name="notes"
+            rows={2}
+            defaultValue={donation.notes || ""}
+            className={fieldClass}
+          />
+        </label>
+        {state.error && (
+          <p className="sm:col-span-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+            {state.error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2 sm:col-span-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-[#04140e] hover:bg-emerald-400 disabled:opacity-60"
+          >
+            {pending ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+function DeleteConfirmModal({
+  target,
+  onClose,
+}: {
+  target: { kind: "volunteer" | "donation"; id: string; label: string };
+  onClose: () => void;
+}) {
+  return (
+    <ModalShell
+      title={target.kind === "volunteer" ? "Delete volunteer" : "Delete donation"}
+      onClose={onClose}
+    >
+      <p className="text-sm leading-relaxed text-slate-300">
+        Delete <strong className="text-white">{target.label}</strong>? This
+        cannot be undone.
+      </p>
+      <form
+        action={async (formData) => {
+          if (target.kind === "volunteer") {
+            await deleteVolunteer(formData);
+          } else {
+            await deleteDonation(formData);
+          }
+          onClose();
+        }}
+        className="mt-5 flex justify-end gap-2"
+      >
+        <input type="hidden" name="id" value={target.id} />
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-400"
+        >
+          Delete
+        </button>
+      </form>
+    </ModalShell>
+  );
 }
