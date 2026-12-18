@@ -8,6 +8,44 @@ dns.setDefaultResultOrder("ipv4first");
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
+async function toStandardMongoUri(uri: string) {
+  if (!uri.startsWith("mongodb+srv://")) return uri;
+
+  const parsed = new URL(uri.replace("mongodb+srv://", "https://"));
+  const records = await dns.promises.resolveSrv(
+    `_mongodb._tcp.${parsed.hostname}`,
+  );
+  const hosts = records
+    .slice()
+    .sort((a, b) => a.priority - b.priority || b.weight - a.weight)
+    .map((record) => `${record.name}:${record.port}`)
+    .join(",");
+
+  const params = new URLSearchParams(parsed.search);
+  try {
+    const txt = await dns.promises.resolveTxt(parsed.hostname);
+    const txtParams = new URLSearchParams(txt.map((parts) => parts.join("")).join("&"));
+    txtParams.forEach((value, key) => {
+      if (!params.has(key)) params.set(key, value);
+    });
+  } catch {
+    // TXT records are optional; TLS defaults below still apply.
+  }
+
+  if (!params.has("tls") && !params.has("ssl")) params.set("tls", "true");
+  if (!params.has("authSource")) params.set("authSource", "admin");
+
+  const auth =
+    parsed.username || parsed.password
+      ? `${parsed.username}:${parsed.password}@`
+      : "";
+  const dbPath =
+    parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : "";
+  const query = params.toString();
+
+  return `mongodb://${auth}${hosts}${dbPath}${query ? `?${query}` : ""}`;
+}
+
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -33,11 +71,13 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
-      bufferCommands: false,
-      serverSelectionTimeoutMS: 15000,
-      family: 4,
-    });
+    cached.promise = toStandardMongoUri(MONGODB_URI).then((uri) =>
+      mongoose.connect(uri, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 15000,
+        family: 4,
+      }),
+    );
   }
 
   try {

@@ -29,8 +29,8 @@ async function AdminContent() {
         Donation.aggregate<{ total: number }>([
           { $group: { _id: null, total: { $sum: "$amount" } } },
         ]),
-        Volunteer.find().sort({ createdAt: -1 }).limit(50).lean(),
-        Donation.find().sort({ createdAt: -1 }).limit(50).lean(),
+        Volunteer.find().sort({ createdAt: -1 }).lean(),
+        Donation.find().sort({ createdAt: -1 }).lean(),
       ]);
 
     const donationTotal = amountAgg[0]?.total || 0;

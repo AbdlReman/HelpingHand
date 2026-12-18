@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   updateDonationStatus,
@@ -78,6 +78,109 @@ export function AdminDashboard({
     id: string;
     label: string;
   } | null>(null);
+
+  const [volunteerQuery, setVolunteerQuery] = useState("");
+  const [volunteerStatus, setVolunteerStatus] = useState("all");
+  const [volunteerType, setVolunteerType] = useState("all");
+  const [volunteerActivity, setVolunteerActivity] = useState("all");
+  const [volunteerSort, setVolunteerSort] = useState<"newest" | "oldest" | "name">(
+    "newest",
+  );
+
+  const [donationQuery, setDonationQuery] = useState("");
+  const [donationStatus, setDonationStatus] = useState("all");
+  const [donationProject, setDonationProject] = useState("all");
+  const [donationSort, setDonationSort] = useState<
+    "newest" | "oldest" | "amount-asc" | "amount-desc"
+  >("newest");
+
+  const filteredVolunteers = useMemo(() => {
+    const q = volunteerQuery.trim().toLowerCase();
+    const list = volunteers.filter((v) => {
+      if (volunteerStatus !== "all" && (v.contactStatus || "new") !== volunteerStatus) {
+        return false;
+      }
+      if (volunteerType !== "all" && v.status !== volunteerType) return false;
+      if (
+        volunteerActivity !== "all" &&
+        !(v.activities || []).includes(volunteerActivity)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        v.fullName,
+        v.phone,
+        v.email,
+        v.city,
+        v.availability,
+        v.reason,
+        v.skills,
+        ...(v.activities || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    return list.sort((a, b) => {
+      if (volunteerSort === "name") {
+        return a.fullName.localeCompare(b.fullName);
+      }
+      const aTime = new Date(a.createdAt as Date).getTime();
+      const bTime = new Date(b.createdAt as Date).getTime();
+      return volunteerSort === "oldest" ? aTime - bTime : bTime - aTime;
+    });
+  }, [
+    volunteers,
+    volunteerQuery,
+    volunteerStatus,
+    volunteerType,
+    volunteerActivity,
+    volunteerSort,
+  ]);
+
+  const filteredDonations = useMemo(() => {
+    const q = donationQuery.trim().toLowerCase();
+    const list = donations.filter((d) => {
+      if (donationStatus !== "all" && (d.status || "new") !== donationStatus) {
+        return false;
+      }
+      if (donationProject !== "all" && d.projectId !== donationProject) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        d.project,
+        d.donorName,
+        d.donorPhone,
+        d.donorEmail,
+        d.message,
+        String(d.amount),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    return list.sort((a, b) => {
+      if (donationSort === "amount-asc") {
+        return Number(a.amount) - Number(b.amount);
+      }
+      if (donationSort === "amount-desc") {
+        return Number(b.amount) - Number(a.amount);
+      }
+      const aTime = new Date(a.createdAt as Date).getTime();
+      const bTime = new Date(b.createdAt as Date).getTime();
+      return donationSort === "oldest" ? aTime - bTime : bTime - aTime;
+    });
+  }, [
+    donations,
+    donationQuery,
+    donationStatus,
+    donationProject,
+    donationSort,
+  ]);
 
   const nav: { id: Tab; label: string; hint: string; icon: React.ReactNode }[] = [
     {
@@ -375,6 +478,70 @@ export function AdminDashboard({
           )}
 
           {tab === "volunteers" && (
+            <div className="space-y-4">
+              <FilterBar
+                query={volunteerQuery}
+                onQuery={setVolunteerQuery}
+                searchPlaceholder="Search name, phone, email, city…"
+                resultLabel={`${filteredVolunteers.length} of ${volunteers.length}`}
+                onClear={() => {
+                  setVolunteerQuery("");
+                  setVolunteerStatus("all");
+                  setVolunteerType("all");
+                  setVolunteerActivity("all");
+                  setVolunteerSort("newest");
+                }}
+              >
+                <FilterSelect
+                  label="Status"
+                  value={volunteerStatus}
+                  onChange={setVolunteerStatus}
+                  options={[
+                    { value: "all", label: "All statuses" },
+                    { value: "new", label: "New" },
+                    { value: "contacted", label: "Contacted" },
+                    { value: "active", label: "Active" },
+                    { value: "closed", label: "Closed" },
+                  ]}
+                />
+                <FilterSelect
+                  label="Type"
+                  value={volunteerType}
+                  onChange={setVolunteerType}
+                  options={[
+                    { value: "all", label: "All types" },
+                    ...VOLUNTEER_STATUSES.map((status) => ({
+                      value: status,
+                      label: status,
+                    })),
+                  ]}
+                />
+                <FilterSelect
+                  label="Activity"
+                  value={volunteerActivity}
+                  onChange={setVolunteerActivity}
+                  options={[
+                    { value: "all", label: "All activities" },
+                    ...VOLUNTEER_ACTIVITIES.map((activity) => ({
+                      value: activity,
+                      label: activity,
+                    })),
+                  ]}
+                />
+                <FilterSelect
+                  label="Sort"
+                  value={volunteerSort}
+                  onChange={(value) =>
+                    setVolunteerSort(value as "newest" | "oldest" | "name")
+                  }
+                  options={[
+                    { value: "newest", label: "New to old" },
+                    { value: "oldest", label: "Old to new" },
+                    { value: "name", label: "Name A–Z" },
+                  ]}
+                />
+              </FilterBar>
+
             <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b]">
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
@@ -390,14 +557,16 @@ export function AdminDashboard({
                     </tr>
                   </thead>
                   <tbody>
-                    {volunteers.length === 0 ? (
+                    {filteredVolunteers.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
-                          No volunteer submissions yet.
+                          {volunteers.length === 0
+                            ? "No volunteer submissions yet."
+                            : "No volunteers match these filters."}
                         </td>
                       </tr>
                     ) : (
-                      volunteers.map((v) => (
+                      filteredVolunteers.map((v) => (
                         <tr
                           key={String(v._id)}
                           className="border-b border-white/[0.04] align-top transition hover:bg-white/[0.02]"
@@ -489,9 +658,64 @@ export function AdminDashboard({
                 </table>
               </div>
             </div>
+            </div>
           )}
 
           {tab === "donations" && (
+            <div className="space-y-4">
+              <FilterBar
+                query={donationQuery}
+                onQuery={setDonationQuery}
+                searchPlaceholder="Search donor, phone, email, project, amount…"
+                resultLabel={`${filteredDonations.length} of ${donations.length}`}
+                onClear={() => {
+                  setDonationQuery("");
+                  setDonationStatus("all");
+                  setDonationProject("all");
+                  setDonationSort("newest");
+                }}
+              >
+                <FilterSelect
+                  label="Status"
+                  value={donationStatus}
+                  onChange={setDonationStatus}
+                  options={[
+                    { value: "all", label: "All statuses" },
+                    { value: "new", label: "New" },
+                    { value: "contacted", label: "Contacted" },
+                    { value: "confirmed", label: "Confirmed" },
+                    { value: "closed", label: "Closed" },
+                  ]}
+                />
+                <FilterSelect
+                  label="Project"
+                  value={donationProject}
+                  onChange={setDonationProject}
+                  options={[
+                    { value: "all", label: "All projects" },
+                    ...PROJECTS.map((project) => ({
+                      value: project.id,
+                      label: project.title,
+                    })),
+                  ]}
+                />
+                <FilterSelect
+                  label="Sort"
+                  value={donationSort}
+                  onChange={(value) =>
+                    setDonationSort(
+                      value as "newest" | "oldest" | "amount-asc" | "amount-desc",
+                    )
+                  }
+                  options={[
+                    { value: "newest", label: "New to old" },
+                    { value: "oldest", label: "Old to new" },
+                    { value: "amount-asc", label: "Amount low to high" },
+                    { value: "amount-desc", label: "Amount high to low" },
+                  ]}
+                />
+              </FilterBar>
+
             <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b]">
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
@@ -507,14 +731,16 @@ export function AdminDashboard({
                     </tr>
                   </thead>
                   <tbody>
-                    {donations.length === 0 ? (
+                    {filteredDonations.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
-                          No donation submissions yet.
+                          {donations.length === 0
+                            ? "No donation submissions yet."
+                            : "No donations match these filters."}
                         </td>
                       </tr>
                     ) : (
-                      donations.map((d) => (
+                      filteredDonations.map((d) => (
                         <tr
                           key={String(d._id)}
                           className="border-b border-white/[0.04] align-top transition hover:bg-white/[0.02]"
@@ -585,6 +811,7 @@ export function AdminDashboard({
                   </tbody>
                 </table>
               </div>
+            </div>
             </div>
           )}
         </main>
@@ -672,6 +899,85 @@ function Panel({
 
 function Empty({ message }: { message: string }) {
   return <p className="py-8 text-center text-sm text-slate-500">{message}</p>;
+}
+
+function FilterBar({
+  query,
+  onQuery,
+  searchPlaceholder,
+  resultLabel,
+  onClear,
+  children,
+}: {
+  query: string;
+  onQuery: (value: string) => void;
+  searchPlaceholder: string;
+  resultLabel: string;
+  onClear: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/5 bg-[#121a2b] p-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <label className="min-w-0 flex-1">
+          <span className="mb-1 block text-[11px] font-medium tracking-wide text-slate-500 uppercase">
+            Search
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="w-full rounded-lg border border-white/10 bg-[#0b1220] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-emerald-500/40"
+          />
+        </label>
+        <div className="grid flex-[2] gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {children}
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">Showing {resultLabel}</p>
+        <button
+          type="button"
+          onClick={onClear}
+          className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+        >
+          Clear filters
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <label>
+      <span className="mb-1 block text-[11px] font-medium tracking-wide text-slate-500 uppercase">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-lg border border-white/10 bg-[#0b1220] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500/40"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 function ModalShell({
