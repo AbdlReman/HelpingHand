@@ -4,6 +4,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
 import { Donation } from "@/lib/models/Donation";
 import { PROJECTS } from "@/lib/constants";
+import { sendAdminNotification } from "@/lib/email";
 
 const schema = z.object({
   projectId: z.string().min(1, "Please select a project"),
@@ -60,6 +61,24 @@ export async function submitDonation(
       donorEmail: parsed.data.donorEmail || "",
       message: parsed.data.message || "",
     });
+
+    try {
+      await sendAdminNotification({
+        subject: `New donation: PKR ${parsed.data.amount.toLocaleString()} for ${project.title}`,
+        heading: "New donation received",
+        replyTo: parsed.data.donorEmail || undefined,
+        rows: [
+          { label: "Project", value: project.title },
+          { label: "Amount", value: `PKR ${parsed.data.amount.toLocaleString()}` },
+          { label: "Name", value: parsed.data.donorName || "Anonymous" },
+          { label: "Phone", value: parsed.data.donorPhone || "" },
+          { label: "Email", value: parsed.data.donorEmail || "" },
+          { label: "Message", value: parsed.data.message || "" },
+        ],
+      });
+    } catch (emailErr) {
+      console.error("Donation email error:", emailErr);
+    }
 
     return {
       ok: true,

@@ -1,10 +1,13 @@
 import "server-only";
 import dns from "dns";
+import { Resolver } from "dns/promises";
 import mongoose from "mongoose";
 
-// Windows routers often break Node's SRV lookup for mongodb+srv://
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
+// Windows routers often refuse Node's default SRV lookup for mongodb+srv://
 dns.setDefaultResultOrder("ipv4first");
+
+const mongoResolver = new Resolver();
+mongoResolver.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -12,7 +15,7 @@ async function toStandardMongoUri(uri: string) {
   if (!uri.startsWith("mongodb+srv://")) return uri;
 
   const parsed = new URL(uri.replace("mongodb+srv://", "https://"));
-  const records = await dns.promises.resolveSrv(
+  const records = await mongoResolver.resolveSrv(
     `_mongodb._tcp.${parsed.hostname}`,
   );
   const hosts = records
@@ -23,7 +26,7 @@ async function toStandardMongoUri(uri: string) {
 
   const params = new URLSearchParams(parsed.search);
   try {
-    const txt = await dns.promises.resolveTxt(parsed.hostname);
+    const txt = await mongoResolver.resolveTxt(parsed.hostname);
     const txtParams = new URLSearchParams(txt.map((parts) => parts.join("")).join("&"));
     txtParams.forEach((value, key) => {
       if (!params.has(key)) params.set(key, value);

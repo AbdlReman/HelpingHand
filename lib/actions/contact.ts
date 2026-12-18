@@ -4,6 +4,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
 import { ContactMessage } from "@/lib/models/ContactMessage";
 import { CONTACT_SUBJECTS } from "@/lib/constants";
+import { sendAdminNotification } from "@/lib/email";
 
 const schema = z.object({
   fullName: z.string().min(2, "Full name is required").max(120),
@@ -41,6 +42,23 @@ export async function submitContact(
   try {
     await connectDB();
     await ContactMessage.create(parsed.data);
+
+    try {
+      await sendAdminNotification({
+        subject: `New contact message: ${parsed.data.subject}`,
+        heading: "New contact message received",
+        replyTo: parsed.data.email,
+        rows: [
+          { label: "Name", value: parsed.data.fullName },
+          { label: "Phone", value: parsed.data.phone },
+          { label: "Email", value: parsed.data.email },
+          { label: "Subject", value: parsed.data.subject },
+          { label: "Message", value: parsed.data.message },
+        ],
+      });
+    } catch (emailErr) {
+      console.error("Contact email error:", emailErr);
+    }
 
     return {
       ok: true,
