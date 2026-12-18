@@ -12,6 +12,8 @@ export const SITE = {
   whatsapp: "923155427730",
 } as const;
 
+export const GTM_ID = "GTM-WJFCFV79";
+
 export const SOCIAL_LINKS = [
   {
     id: "facebook",

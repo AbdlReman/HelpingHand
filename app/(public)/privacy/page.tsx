@@ -24,6 +24,7 @@ const sections = [
       "Volunteer form: name, phone, email, city, whether you are a student or working, availability, activities, reason for joining, skills, and whether you can help organize.",
       "Contact form: name, phone, email, subject, and message.",
       "Messages you send us by phone, email, or WhatsApp.",
+      "Website visits through Google Tag Manager, which may record pages viewed, device, and browser details.",
     ],
   },
   {
