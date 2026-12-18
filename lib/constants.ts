@@ -116,6 +116,14 @@ export const VOLUNTEER_ACTIVITIES = [
 
 export const VOLUNTEER_STATUSES = ["Student", "Working", "Other"] as const;
 
+export const CONTACT_SUBJECTS = [
+  "General inquiry",
+  "Donation question",
+  "Volunteer",
+  "Partnership",
+  "Other",
+] as const;
+
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },

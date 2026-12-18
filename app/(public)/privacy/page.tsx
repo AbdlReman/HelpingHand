@@ -19,6 +19,7 @@ const sections = [
     items: [
       "Donation form: project, amount, name, phone, email, and an optional message.",
       "Volunteer form: name, phone, email, city, whether you are a student or working, availability, activities, reason for joining, skills, and whether you can help organize.",
+      "Contact form: name, phone, email, subject, and message.",
       "Messages you send us by phone, email, or WhatsApp.",
     ],
   },
@@ -38,11 +39,11 @@ const sections = [
   },
   {
     title: "Who can see it",
-    body: "Donation and volunteer records are visible only to the organization’s admin team. We do not sell your information. We may share a detail with a volunteer lead or partner only when it is needed to deliver the activity you joined.",
+    body: "Donation, volunteer, and contact message records are visible only to the organization’s admin team. We do not sell your information. We may share a detail with a volunteer lead or partner only when it is needed to deliver the activity you joined.",
   },
   {
     title: "How long we keep it",
-    body: "We keep donation and volunteer records for as long as they are needed to follow up, report on a project, or meet a reasonable record-keeping need. You can ask us to update or remove your details.",
+    body: "We keep donation, volunteer, and contact message records for as long as they are needed to follow up, report on a project, or meet a reasonable record-keeping need. You can ask us to update or remove your details.",
   },
   {
     title: "Your choices",

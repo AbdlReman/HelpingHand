@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
 import { SocialLinks } from "@/components/SocialLinks";
 import { SITE } from "@/lib/constants";
@@ -35,6 +36,10 @@ export default function ContactPage() {
             body={SITE.email}
             href={`mailto:${SITE.email}`}
           />
+        </div>
+
+        <div className="mt-12">
+          <ContactForm />
         </div>
 
         <div className="mt-12 rounded-2xl border border-line bg-paper p-6 sm:p-8">

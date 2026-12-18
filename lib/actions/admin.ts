@@ -13,6 +13,7 @@ import {
 import { connectDB } from "@/lib/mongodb";
 import { Donation } from "@/lib/models/Donation";
 import { Volunteer } from "@/lib/models/Volunteer";
+import { ContactMessage } from "@/lib/models/ContactMessage";
 import {
   PROJECTS,
   VOLUNTEER_ACTIVITIES,
@@ -30,6 +31,7 @@ export type AdminMutationState = {
 
 const DONATION_STATUSES = ["new", "contacted", "confirmed", "closed"] as const;
 const VOLUNTEER_CONTACT = ["new", "contacted", "active", "closed"] as const;
+const MESSAGE_STATUSES = ["new", "contacted", "closed"] as const;
 
 function isRecordId(id: string) {
   return (
@@ -257,5 +259,27 @@ export async function deleteVolunteer(formData: FormData) {
 
   await connectDB();
   await Volunteer.findByIdAndDelete(id);
+  revalidatePath("/admin");
+}
+
+export async function updateMessageStatus(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const status = String(formData.get("status") || "new");
+  if (!isRecordId(id)) return;
+  if (!(MESSAGE_STATUSES as readonly string[]).includes(status)) return;
+
+  await connectDB();
+  await ContactMessage.findByIdAndUpdate(id, { status });
+  revalidatePath("/admin");
+}
+
+export async function deleteMessage(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") || "");
+  if (!isRecordId(id)) return;
+
+  await connectDB();
+  await ContactMessage.findByIdAndDelete(id);
   revalidatePath("/admin");
 }

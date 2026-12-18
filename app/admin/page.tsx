@@ -6,6 +6,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Donation } from "@/lib/models/Donation";
 import { Volunteer } from "@/lib/models/Volunteer";
+import { ContactMessage } from "@/lib/models/ContactMessage";
 
 export const metadata = {
   title: "Admin",
@@ -22,16 +23,25 @@ async function AdminContent() {
 
   try {
     await connectDB();
-    const [volunteerCount, donationCount, amountAgg, volunteers, donations] =
-      await Promise.all([
-        Volunteer.countDocuments(),
-        Donation.countDocuments(),
-        Donation.aggregate<{ total: number }>([
-          { $group: { _id: null, total: { $sum: "$amount" } } },
-        ]),
-        Volunteer.find().sort({ createdAt: -1 }).lean(),
-        Donation.find().sort({ createdAt: -1 }).lean(),
-      ]);
+    const [
+      volunteerCount,
+      donationCount,
+      messageCount,
+      amountAgg,
+      volunteers,
+      donations,
+      messages,
+    ] = await Promise.all([
+      Volunteer.countDocuments(),
+      Donation.countDocuments(),
+      ContactMessage.countDocuments(),
+      Donation.aggregate<{ total: number }>([
+        { $group: { _id: null, total: { $sum: "$amount" } } },
+      ]),
+      Volunteer.find().sort({ createdAt: -1 }).lean(),
+      Donation.find().sort({ createdAt: -1 }).lean(),
+      ContactMessage.find().sort({ createdAt: -1 }).lean(),
+    ]);
 
     const donationTotal = amountAgg[0]?.total || 0;
 
@@ -39,9 +49,11 @@ async function AdminContent() {
       <AdminDashboard
         volunteerCount={volunteerCount}
         donationCount={donationCount}
+        messageCount={messageCount}
         donationTotal={donationTotal}
         volunteers={JSON.parse(JSON.stringify(volunteers))}
         donations={JSON.parse(JSON.stringify(donations))}
+        messages={JSON.parse(JSON.stringify(messages))}
       />
     );
   } catch (err) {

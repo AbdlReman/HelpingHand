@@ -9,15 +9,19 @@ import {
   updateVolunteer,
   deleteDonation,
   deleteVolunteer,
+  updateMessageStatus,
+  deleteMessage,
   adminLogout,
   type AdminMutationState,
 } from "@/lib/actions/admin";
 import {
+  CONTACT_SUBJECTS,
   PROJECTS,
   SITE,
   VOLUNTEER_ACTIVITIES,
   VOLUNTEER_STATUSES,
 } from "@/lib/constants";
+import type { ContactMessageDoc } from "@/lib/models/ContactMessage";
 import type { DonationDoc } from "@/lib/models/Donation";
 import type { VolunteerDoc } from "@/lib/models/Volunteer";
 
@@ -26,14 +30,16 @@ const fieldClass =
 const labelClass = "block text-xs font-medium text-slate-400";
 const initialMutation: AdminMutationState = {};
 
-type Tab = "overview" | "volunteers" | "donations";
+type Tab = "overview" | "volunteers" | "donations" | "messages";
 
 type Props = {
   volunteerCount: number;
   donationCount: number;
+  messageCount: number;
   donationTotal: number;
   volunteers: VolunteerDoc[];
   donations: DonationDoc[];
+  messages: ContactMessageDoc[];
 };
 
 function formatDate(value: Date | string | undefined) {
@@ -61,9 +67,11 @@ function statusTone(status: string) {
 export function AdminDashboard({
   volunteerCount,
   donationCount,
+  messageCount,
   donationTotal,
   volunteers,
   donations,
+  messages,
 }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -74,7 +82,7 @@ export function AdminDashboard({
     null,
   );
   const [deleting, setDeleting] = useState<{
-    kind: "volunteer" | "donation";
+    kind: "volunteer" | "donation" | "message";
     id: string;
     label: string;
   } | null>(null);
@@ -139,6 +147,34 @@ export function AdminDashboard({
     volunteerActivity,
     volunteerSort,
   ]);
+
+  const [messageQuery, setMessageQuery] = useState("");
+  const [messageStatus, setMessageStatus] = useState("all");
+  const [messageSubject, setMessageSubject] = useState("all");
+  const [messageSort, setMessageSort] = useState<"newest" | "oldest">("newest");
+
+  const filteredMessages = useMemo(() => {
+    const q = messageQuery.trim().toLowerCase();
+    const list = messages.filter((m) => {
+      if (messageStatus !== "all" && (m.status || "new") !== messageStatus) {
+        return false;
+      }
+      if (messageSubject !== "all" && m.subject !== messageSubject) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [m.fullName, m.phone, m.email, m.subject, m.message]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    return list.sort((a, b) => {
+      const aTime = new Date(a.createdAt as Date).getTime();
+      const bTime = new Date(b.createdAt as Date).getTime();
+      return messageSort === "oldest" ? aTime - bTime : bTime - aTime;
+    });
+  }, [messages, messageQuery, messageStatus, messageSubject, messageSort]);
 
   const filteredDonations = useMemo(() => {
     const q = donationQuery.trim().toLowerCase();
@@ -215,12 +251,22 @@ export function AdminDashboard({
         </svg>
       ),
     },
+    {
+      id: "messages",
+      label: "Messages",
+      hint: `${messageCount} received`,
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M4 6h16v10H8l-4 4V6z" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
   ];
 
   const titles: Record<Tab, { title: string; subtitle: string }> = {
     overview: {
       title: "Overview",
-      subtitle: "Live snapshot of donations and volunteer activity.",
+      subtitle: "Live snapshot of donations, volunteers, and contact messages.",
     },
     volunteers: {
       title: "Volunteers",
@@ -229,6 +275,10 @@ export function AdminDashboard({
     donations: {
       title: "Donations",
       subtitle: "Review, edit, or delete donation records.",
+    },
+    messages: {
+      title: "Messages",
+      subtitle: "Contact page messages received from the website.",
     },
   };
 
@@ -400,9 +450,10 @@ export function AdminDashboard({
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {tab === "overview" && (
             <div className="space-y-8">
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Stat label="Total Volunteers" value={String(volunteerCount)} accent="emerald" />
                 <Stat label="Total Donations" value={String(donationCount)} accent="sky" />
+                <Stat label="Contact Messages" value={String(messageCount)} accent="emerald" />
                 <Stat
                   label="Donation Intent (PKR)"
                   value={donationTotal.toLocaleString()}
@@ -467,6 +518,37 @@ export function AdminDashboard({
                             className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ${statusTone(d.status || "new")}`}
                           >
                             {d.status || "new"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Panel>
+
+                <Panel
+                  title="Latest messages"
+                  actionLabel="View all"
+                  onAction={() => setTab("messages")}
+                >
+                  {messages.slice(0, 5).length === 0 ? (
+                    <Empty message="No contact messages yet." />
+                  ) : (
+                    <ul className="divide-y divide-white/5">
+                      {messages.slice(0, 5).map((m) => (
+                        <li
+                          key={String(m._id)}
+                          className="flex items-start justify-between gap-3 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-slate-100">{m.fullName}</p>
+                            <p className="truncate text-xs text-slate-500">
+                              {m.subject} · {m.email}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ${statusTone(m.status || "new")}`}
+                          >
+                            {m.status || "new"}
                           </span>
                         </li>
                       ))}
@@ -812,6 +894,144 @@ export function AdminDashboard({
                 </table>
               </div>
             </div>
+            </div>
+          )}
+
+          {tab === "messages" && (
+            <div className="space-y-4">
+              <FilterBar
+                query={messageQuery}
+                onQuery={setMessageQuery}
+                searchPlaceholder="Search name, phone, email, subject, message…"
+                resultLabel={`${filteredMessages.length} of ${messages.length}`}
+                onClear={() => {
+                  setMessageQuery("");
+                  setMessageStatus("all");
+                  setMessageSubject("all");
+                  setMessageSort("newest");
+                }}
+              >
+                <FilterSelect
+                  label="Status"
+                  value={messageStatus}
+                  onChange={setMessageStatus}
+                  options={[
+                    { value: "all", label: "All statuses" },
+                    { value: "new", label: "New" },
+                    { value: "contacted", label: "Contacted" },
+                    { value: "closed", label: "Closed" },
+                  ]}
+                />
+                <FilterSelect
+                  label="Subject"
+                  value={messageSubject}
+                  onChange={setMessageSubject}
+                  options={[
+                    { value: "all", label: "All subjects" },
+                    ...CONTACT_SUBJECTS.map((subject) => ({
+                      value: subject,
+                      label: subject,
+                    })),
+                  ]}
+                />
+                <FilterSelect
+                  label="Sort"
+                  value={messageSort}
+                  onChange={(value) =>
+                    setMessageSort(value as "newest" | "oldest")
+                  }
+                  options={[
+                    { value: "newest", label: "New to old" },
+                    { value: "oldest", label: "Old to new" },
+                  ]}
+                />
+              </FilterBar>
+
+              <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#121a2b]">
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-white/5 text-left text-[11px] tracking-wider text-slate-500 uppercase">
+                        <th className="px-4 py-3 font-medium">Name</th>
+                        <th className="px-4 py-3 font-medium">Contact</th>
+                        <th className="px-4 py-3 font-medium">Subject</th>
+                        <th className="px-4 py-3 font-medium">Message</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Submitted</th>
+                        <th className="px-4 py-3 font-medium">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredMessages.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
+                            {messages.length === 0
+                              ? "No contact messages yet."
+                              : "No messages match these filters."}
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredMessages.map((m) => (
+                          <tr
+                            key={String(m._id)}
+                            className="border-b border-white/[0.04] align-top transition hover:bg-white/[0.02]"
+                          >
+                            <td className="px-4 py-3.5 font-medium text-slate-100">
+                              {m.fullName}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <p className="text-slate-200">{m.phone}</p>
+                              <p className="text-xs text-slate-500">{m.email}</p>
+                            </td>
+                            <td className="px-4 py-3.5 text-slate-300">{m.subject}</td>
+                            <td className="max-w-[260px] px-4 py-3.5 text-xs text-slate-400">
+                              {m.message}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <form action={updateMessageStatus} className="flex flex-col gap-1.5">
+                                <input type="hidden" name="id" value={String(m._id)} />
+                                <select
+                                  name="status"
+                                  defaultValue={m.status || "new"}
+                                  className="rounded-lg border border-white/10 bg-[#121a2b] px-2 py-1.5 text-xs text-slate-200 outline-none focus:border-emerald-500/40"
+                                >
+                                  <option value="new">New</option>
+                                  <option value="contacted">Contacted</option>
+                                  <option value="closed">Closed</option>
+                                </select>
+                                <button
+                                  type="submit"
+                                  className="text-left text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                                >
+                                  Update
+                                </button>
+                              </form>
+                            </td>
+                            <td className="px-4 py-3.5 text-xs whitespace-nowrap text-slate-500">
+                              {formatDate(m.createdAt as Date)}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDeleting({
+                                    kind: "message",
+                                    id: String(m._id),
+                                    label: m.fullName,
+                                  })
+                                }
+                                className="rounded-lg border border-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/10"
+                              >
+                                Delete
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           )}
         </main>
@@ -1322,14 +1542,18 @@ function DeleteConfirmModal({
   target,
   onClose,
 }: {
-  target: { kind: "volunteer" | "donation"; id: string; label: string };
+  target: { kind: "volunteer" | "donation" | "message"; id: string; label: string };
   onClose: () => void;
 }) {
+  const title =
+    target.kind === "volunteer"
+      ? "Delete volunteer"
+      : target.kind === "donation"
+        ? "Delete donation"
+        : "Delete message";
+
   return (
-    <ModalShell
-      title={target.kind === "volunteer" ? "Delete volunteer" : "Delete donation"}
-      onClose={onClose}
-    >
+    <ModalShell title={title} onClose={onClose}>
       <p className="text-sm leading-relaxed text-slate-300">
         Delete <strong className="text-white">{target.label}</strong>? This
         cannot be undone.
@@ -1338,8 +1562,10 @@ function DeleteConfirmModal({
         action={async (formData) => {
           if (target.kind === "volunteer") {
             await deleteVolunteer(formData);
-          } else {
+          } else if (target.kind === "donation") {
             await deleteDonation(formData);
+          } else {
+            await deleteMessage(formData);
           }
           onClose();
         }}
