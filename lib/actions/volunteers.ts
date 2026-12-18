@@ -4,6 +4,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
 import { Volunteer } from "@/lib/models/Volunteer";
 import { VOLUNTEER_ACTIVITIES, VOLUNTEER_STATUSES } from "@/lib/constants";
+import { sendAdminNotification } from "@/lib/email";
 
 const schema = z.object({
   fullName: z.string().min(2, "Full name is required").max(120),
@@ -58,6 +59,31 @@ export async function submitVolunteer(
   try {
     await connectDB();
     await Volunteer.create(parsed.data);
+
+    try {
+      await sendAdminNotification({
+        subject: `New volunteer: ${parsed.data.fullName}`,
+        heading: "New volunteer registration received",
+        replyTo: parsed.data.email,
+        rows: [
+          { label: "Name", value: parsed.data.fullName },
+          { label: "Phone", value: parsed.data.phone },
+          { label: "Email", value: parsed.data.email },
+          { label: "City", value: parsed.data.city },
+          { label: "Status", value: parsed.data.status },
+          { label: "Availability", value: parsed.data.availability },
+          { label: "Activities", value: parsed.data.activities.join(", ") },
+          { label: "Reason", value: parsed.data.reason },
+          { label: "Skills", value: parsed.data.skills || "" },
+          {
+            label: "Willing to organize",
+            value: parsed.data.willingToOrganize ? "Yes" : "No",
+          },
+        ],
+      });
+    } catch (emailErr) {
+      console.error("Volunteer email error:", emailErr);
+    }
 
     return {
       ok: true,
