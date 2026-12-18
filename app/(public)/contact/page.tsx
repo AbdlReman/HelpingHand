@@ -4,17 +4,20 @@ import { PageHero } from "@/components/PageHero";
 import { SocialLinks } from "@/components/SocialLinks";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Contact ${SITE.name} in Islamabad.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us in Islamabad",
+  description: `Contact ${SITE.name} in Blue Area, Islamabad. Call ${SITE.phone} or email ${SITE.email} about donations, volunteering, or partnerships.`,
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
     <>
       <PageHero
         eyebrow="Reach out"
-        title="Contact us"
+        title="Contact The Helping Hand Community"
         subtitle="We'd love to hear from donors, volunteers, and community partners."
       />
 

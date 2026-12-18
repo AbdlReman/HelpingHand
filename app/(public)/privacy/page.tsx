@@ -3,10 +3,13 @@ import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: `How ${SITE.name} collects and uses information from donors and volunteers.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  description: `Read how ${SITE.name} collects and uses donation, volunteer, and contact form information.`,
+  path: "/privacy",
+});
 
 const sections = [
   {
@@ -56,7 +59,7 @@ export default function PrivacyPage() {
     <>
       <PageHero
         eyebrow="Your information"
-        title="Privacy"
+        title="Privacy Policy"
         subtitle="A plain explanation of what we collect from donors and volunteers, and how we use it."
       />
 

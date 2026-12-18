@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { SITE } from "@/lib/constants";
+import { DEFAULT_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -11,18 +12,51 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE.name} | ${SITE.tagline}`,
+    default: `${SITE.name} | NGO in Islamabad, Pakistan`,
     template: `%s | ${SITE.name}`,
   },
-  description: SITE.focus,
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.founder }],
+  creator: SITE.name,
+  publisher: SITE.name,
   keywords: [
-    "Helping Hand Community",
-    "Pakistan charity",
-    "Islamabad NGO",
+    "The Helping Hand Community",
+    "NGO Islamabad",
+    "charity Pakistan",
     "donate Pakistan",
+    "clean water Pakistan",
+    "orphan education",
     "volunteer Islamabad",
+    "medical camps Pakistan",
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    siteName: SITE.name,
+    title: `${SITE.name} | NGO in Islamabad, Pakistan`,
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: "/images/logo.png", alt: SITE.name }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} | NGO in Islamabad, Pakistan`,
+    description: DEFAULT_DESCRIPTION,
+    images: ["/images/logo.png"],
+  },
   icons: {
     icon: "/images/favicon.ico",
     apple: "/images/favicon.jpeg",

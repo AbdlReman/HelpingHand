@@ -4,17 +4,20 @@ import { PageHero } from "@/components/PageHero";
 import { DonateForm } from "@/components/DonateForm";
 import { BANK, SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Donate",
-  description: `Support ${SITE.name} projects across Pakistan.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Donate to Charity Projects in Pakistan",
+  description: `Donate to ${SITE.name} for clean water, education, medical camps, food support, orphan care, or livelihoods. Transfer securely through Meezan Bank.`,
+  path: "/donate",
+});
 
 export default function DonatePage() {
   return (
     <>
       <PageHero
         eyebrow="Support a cause"
-        title="Make a donation"
+        title="Donate to a Project in Pakistan"
         subtitle="Follow the steps below. We'll save your intent and show Meezan Bank transfer details."
       />
 

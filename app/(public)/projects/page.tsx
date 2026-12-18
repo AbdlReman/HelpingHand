@@ -5,17 +5,20 @@ import { PageHero } from "@/components/PageHero";
 import { projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: `Explore active community projects by ${SITE.name}.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Charity Projects in Pakistan",
+  description: `Explore WASH, orphan education, medical camps, food support, orphan care, and livelihood projects by ${SITE.name}.`,
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (
     <>
       <PageHero
         eyebrow="Our work"
-        title="Projects that change lives"
+        title="Community Projects Across Pakistan"
         subtitle="Choose a cause to support. Every donation is directed to a specific project across Pakistan."
       />
 
@@ -29,7 +32,7 @@ export default function ProjectsPage() {
               <div className="relative aspect-[16/10]">
                 <Image
                   src={projectImage(project.imageKey)}
-                  alt={project.title}
+                  alt={`${project.title}: ${project.description}`}
                   fill
                   className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

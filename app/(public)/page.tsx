@@ -1,9 +1,20 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GallerySection } from "@/components/GallerySection";
 import { HeroQuickDonate } from "@/components/HeroQuickDonate";
+import { JsonLd } from "@/components/JsonLd";
 import { IMAGES, projectImage } from "@/lib/images";
 import { PROJECTS, SITE } from "@/lib/constants";
+import { faqJsonLd, pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: `${SITE.name} | NGO for Clean Water, Education & Food in Pakistan`,
+  description:
+    "Donate or volunteer with The Helping Hand Community in Islamabad. Support clean water, orphan education, medical camps, food packs, and livelihoods across Pakistan.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 const features = [
   {
@@ -169,6 +180,7 @@ const faqItems = [
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={faqJsonLd(faqItems)} />
       <HeroQuickDonate />
 
       {/* Feature bar */}
@@ -239,7 +251,7 @@ export default function HomePage() {
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                   <Image
                     src={service.image}
-                    alt={service.title}
+                    alt={`${service.title} support by ${SITE.name}`}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 100vw, 25vw"
@@ -300,7 +312,7 @@ export default function HomePage() {
             <div className="absolute inset-0 overflow-hidden rounded-full border-[6px] border-gold/70 shadow-2xl">
               <Image
                 src={IMAGES.about}
-                alt="Community service"
+                alt="Volunteers from The Helping Hand Community serving families in Pakistan"
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 90vw, 40vw"
@@ -388,7 +400,7 @@ export default function HomePage() {
                 <div className="relative aspect-[16/11] overflow-hidden rounded-2xl">
                   <Image
                     src={projectImage(project.imageKey)}
-                    alt={project.title}
+                    alt={`${project.title}: ${project.short}`}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-105"
                     sizes="(max-width: 768px) 100vw, 33vw"
@@ -476,7 +488,7 @@ export default function HomePage() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl">
             <Image
               src={IMAGES.founderEvent}
-              alt="Volunteers serving the community"
+              alt="Volunteers distributing support during a community activity"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -673,7 +685,7 @@ export default function HomePage() {
                 <div className="absolute inset-y-0 right-0 w-[115%] overflow-hidden rounded-l-[999px]">
                   <Image
                     src={IMAGES.founderFull}
-                    alt="Community gathering"
+                    alt="Founder Hamza Aftab with The Helping Hand Community"
                     fill
                     className="object-cover object-top"
                     sizes="40vw"

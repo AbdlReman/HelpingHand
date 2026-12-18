@@ -5,10 +5,13 @@ import { PageHero } from "@/components/PageHero";
 import { IMAGES } from "@/lib/images";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `Learn about ${SITE.name}, founded by ${SITE.founder}.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "About Our Islamabad NGO",
+  description: `Learn about ${SITE.name}, founded by ${SITE.founder} in Islamabad. We serve families across Pakistan with clean water, education, healthcare, food, and livelihoods.`,
+  path: "/about",
+});
 
 const values = [
   {
@@ -52,7 +55,7 @@ export default function AboutPage() {
     <>
       <PageHero
         eyebrow="About Us"
-        title="Built on service, rooted in Pakistan"
+        title="About The Helping Hand Community"
         subtitle="A grassroots community initiative serving families through clean water, support, and livelihoods."
       />
 
@@ -63,7 +66,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl">
               <Image
                 src={IMAGES.about}
-                alt="Community volunteers serving together"
+                alt="Community volunteers from The Helping Hand Community serving together"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -146,7 +149,7 @@ export default function AboutPage() {
             <div className="relative h-full overflow-hidden rounded-[2rem]">
               <Image
                 src={IMAGES.founder}
-                alt={SITE.founder}
+                alt={`${SITE.founder}, founder of ${SITE.name}`}
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 90vw, 35vw"

@@ -40,7 +40,7 @@ export function HeroQuickDonate() {
         <div className="relative min-h-[420px] overflow-hidden sm:min-h-[480px] lg:min-h-[560px]">
           <Image
             src={IMAGES.hero}
-            alt="Help a family in need across Pakistan"
+            alt="Families receiving community support across Pakistan"
             fill
             priority
             className="object-cover object-[70%_center]"
@@ -56,8 +56,8 @@ export function HeroQuickDonate() {
           <div className="relative z-10 mx-auto flex h-full min-h-[420px] max-w-7xl items-center px-4 py-16 sm:min-h-[480px] sm:px-6 lg:min-h-[560px] lg:px-8">
             <div className="max-w-xl">
               <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
-                Help Save A{" "}
-                <span className="text-forest">Life Now!</span>
+                Help Families in{" "}
+                <span className="text-forest">Pakistan</span>
               </h1>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
                 At The Helping Hand Community, your donation means clean water,

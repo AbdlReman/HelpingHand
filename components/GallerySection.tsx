@@ -64,7 +64,7 @@ export function GallerySection() {
               >
                 <Image
                   src={src}
-                  alt={`Community gallery photo ${index + 1}`}
+                  alt={`The Helping Hand Community field work photo ${index + 1}`}
                   fill
                   className="object-cover transition duration-500 group-hover:scale-105"
                   sizes="(max-width: 768px) 50vw, 33vw"

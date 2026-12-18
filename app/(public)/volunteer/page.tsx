@@ -3,17 +3,20 @@ import { PageHero } from "@/components/PageHero";
 import { VolunteerForm } from "@/components/VolunteerForm";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Volunteer",
-  description: `Register as a volunteer with ${SITE.name}.`,
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Volunteer in Islamabad and Across Pakistan",
+  description: `Register as a volunteer with ${SITE.name}. Join food drives, medical camps, education support, and community outreach in Pakistan.`,
+  path: "/volunteer",
+});
 
 export default function VolunteerPage() {
   return (
     <>
       <PageHero
         eyebrow="Get involved"
-        title="Volunteer with us"
+        title="Volunteer with The Helping Hand Community"
         subtitle="Lend your time, skills, and energy. From food drives to medical camps — there's a place for you."
       />
 
