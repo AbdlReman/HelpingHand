@@ -36,7 +36,7 @@ export function HeroQuickDonate() {
 
   return (
     <>
-      <section className="relative bg-white pt-[7.25rem]">
+      <section className="relative bg-white pt-[4.55rem] sm:pt-[5.05rem] lg:pt-[7.25rem]">
         {/* Full hero media band — SKMT style */}
         <div className="relative min-h-[420px] overflow-hidden sm:min-h-[480px] lg:min-h-[560px]">
           <Image
