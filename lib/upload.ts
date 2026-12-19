@@ -35,3 +35,21 @@ export async function uploadImage(source: string, publicId?: string) {
     height: result.height,
   };
 }
+
+export async function uploadGalleryFile(file: File) {
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const dataUri = `data:${file.type};base64,${bytes.toString("base64")}`;
+  return uploadImage(dataUri);
+}
+
+export async function deleteUploadedImage(publicId: string) {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    throw new Error("Cloudinary credentials are not configured");
+  }
+
+  await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+}

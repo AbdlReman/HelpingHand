@@ -21,6 +21,10 @@ import {
   VOLUNTEER_ACTIVITIES,
   VOLUNTEER_STATUSES,
 } from "@/lib/constants";
+import {
+  GalleryAdminPanel,
+  type AdminGalleryImage,
+} from "@/components/admin/GalleryAdminPanel";
 import type { ContactMessageDoc } from "@/lib/models/ContactMessage";
 import type { DonationDoc } from "@/lib/models/Donation";
 import type { VolunteerDoc } from "@/lib/models/Volunteer";
@@ -30,7 +34,7 @@ const fieldClass =
 const labelClass = "block text-xs font-medium text-slate-400";
 const initialMutation: AdminMutationState = {};
 
-type Tab = "overview" | "volunteers" | "donations" | "messages";
+type Tab = "overview" | "volunteers" | "donations" | "messages" | "gallery";
 
 type Props = {
   volunteerCount: number;
@@ -40,6 +44,7 @@ type Props = {
   volunteers: VolunteerDoc[];
   donations: DonationDoc[];
   messages: ContactMessageDoc[];
+  galleryImages: AdminGalleryImage[];
 };
 
 function formatDate(value: Date | string | undefined) {
@@ -72,6 +77,7 @@ export function AdminDashboard({
   volunteers,
   donations,
   messages,
+  galleryImages,
 }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -261,6 +267,18 @@ export function AdminDashboard({
         </svg>
       ),
     },
+    {
+      id: "gallery",
+      label: "Gallery",
+      hint: `${galleryImages.length} images`,
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="9" cy="10" r="1.6" />
+          <path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L7 17.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
   ];
 
   const titles: Record<Tab, { title: string; subtitle: string }> = {
@@ -279,6 +297,10 @@ export function AdminDashboard({
     messages: {
       title: "Messages",
       subtitle: "Contact page messages received from the website.",
+    },
+    gallery: {
+      title: "Gallery",
+      subtitle: "Add field images for the homepage gallery. Alt text is optional.",
     },
   };
 
@@ -1034,6 +1056,8 @@ export function AdminDashboard({
               </div>
             </div>
           )}
+
+          {tab === "gallery" && <GalleryAdminPanel images={galleryImages} />}
         </main>
       </div>
 

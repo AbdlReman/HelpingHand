@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Donation } from "@/lib/models/Donation";
 import { Volunteer } from "@/lib/models/Volunteer";
 import { ContactMessage } from "@/lib/models/ContactMessage";
+import { GalleryImage } from "@/lib/models/GalleryImage";
 
 export const metadata = {
   title: "Admin",
@@ -31,6 +32,7 @@ async function AdminContent() {
       volunteers,
       donations,
       messages,
+      galleryImages,
     ] = await Promise.all([
       Volunteer.countDocuments(),
       Donation.countDocuments(),
@@ -41,6 +43,7 @@ async function AdminContent() {
       Volunteer.find().sort({ createdAt: -1 }).lean(),
       Donation.find().sort({ createdAt: -1 }).lean(),
       ContactMessage.find().sort({ createdAt: -1 }).lean(),
+      GalleryImage.find().sort({ createdAt: -1 }).lean(),
     ]);
 
     const donationTotal = amountAgg[0]?.total || 0;
@@ -54,6 +57,7 @@ async function AdminContent() {
         volunteers={JSON.parse(JSON.stringify(volunteers))}
         donations={JSON.parse(JSON.stringify(donations))}
         messages={JSON.parse(JSON.stringify(messages))}
+        galleryImages={JSON.parse(JSON.stringify(galleryImages))}
       />
     );
   } catch (err) {

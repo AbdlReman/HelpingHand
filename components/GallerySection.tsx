@@ -2,28 +2,24 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { GALLERY_IMAGES } from "@/lib/images";
+import type { GalleryItem } from "@/lib/gallery";
 
-export function GallerySection() {
+export function GallerySection({ images }: { images: GalleryItem[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const isOpen = activeIndex !== null;
-  const activeSrc = isOpen ? GALLERY_IMAGES[activeIndex] : null;
+  const activeImage = isOpen ? images[activeIndex] : null;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || images.length === 0) return;
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveIndex(null);
       if (e.key === "ArrowRight") {
-        setActiveIndex((i) =>
-          i === null ? 0 : (i + 1) % GALLERY_IMAGES.length,
-        );
+        setActiveIndex((i) => (i === null ? 0 : (i + 1) % images.length));
       }
       if (e.key === "ArrowLeft") {
         setActiveIndex((i) =>
-          i === null
-            ? 0
-            : (i - 1 + GALLERY_IMAGES.length) % GALLERY_IMAGES.length,
+          i === null ? 0 : (i - 1 + images.length) % images.length,
         );
       }
     };
@@ -34,7 +30,9 @@ export function GallerySection() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, images.length]);
+
+  if (images.length === 0) return null;
 
   return (
     <>
@@ -54,17 +52,17 @@ export function GallerySection() {
           </div>
 
           <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-            {GALLERY_IMAGES.map((src, index) => (
+            {images.map((image, index) => (
               <button
-                key={src}
+                key={`${image.src}-${index}`}
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-white shadow-sm outline-none transition hover:shadow-md focus-visible:ring-2 focus-visible:ring-forest"
                 aria-label={`Open gallery photo ${index + 1}`}
               >
                 <Image
-                  src={src}
-                  alt={`The Helping Hand Community field work photo ${index + 1}`}
+                  src={image.src}
+                  alt={image.alt}
                   fill
                   className="object-cover transition duration-500 group-hover:scale-105"
                   sizes="(max-width: 768px) 50vw, 33vw"
@@ -79,7 +77,7 @@ export function GallerySection() {
         </div>
       </section>
 
-      {isOpen && activeSrc && (
+      {isOpen && activeImage && (
         <div
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-3 sm:p-6"
           role="dialog"
@@ -101,8 +99,7 @@ export function GallerySection() {
             onClick={(e) => {
               e.stopPropagation();
               setActiveIndex(
-                (activeIndex - 1 + GALLERY_IMAGES.length) %
-                  GALLERY_IMAGES.length,
+                (activeIndex - 1 + images.length) % images.length,
               );
             }}
             className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white transition hover:bg-white/25 sm:left-6"
@@ -115,7 +112,7 @@ export function GallerySection() {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setActiveIndex((activeIndex + 1) % GALLERY_IMAGES.length);
+              setActiveIndex((activeIndex + 1) % images.length);
             }}
             className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl text-white transition hover:bg-white/25 sm:right-6"
             aria-label="Next image"
@@ -128,8 +125,8 @@ export function GallerySection() {
             onClick={(e) => e.stopPropagation()}
           >
             <Image
-              src={activeSrc}
-              alt={`Community gallery photo ${activeIndex + 1}`}
+              src={activeImage.src}
+              alt={activeImage.alt}
               fill
               className="object-contain"
               sizes="100vw"
@@ -138,7 +135,7 @@ export function GallerySection() {
           </div>
 
           <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-xs text-white/90">
-            {activeIndex + 1} / {GALLERY_IMAGES.length}
+            {activeIndex + 1} / {images.length}
           </p>
         </div>
       )}

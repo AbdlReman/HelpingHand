@@ -5,6 +5,7 @@ import { GallerySection } from "@/components/GallerySection";
 import { HeroQuickDonate } from "@/components/HeroQuickDonate";
 import { JsonLd } from "@/components/JsonLd";
 import { IMAGES, projectImage } from "@/lib/images";
+import { getHomepageGallery } from "@/lib/gallery";
 import { PROJECTS, SITE } from "@/lib/constants";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -177,7 +178,8 @@ const faqItems = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const galleryImages = await getHomepageGallery();
   return (
     <>
       <JsonLd data={faqJsonLd(faqItems)} />
@@ -377,7 +379,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <GallerySection />
+      <GallerySection images={galleryImages} />
 
       {/* Projects */}
       <section className="bg-white py-16 sm:py-20">
