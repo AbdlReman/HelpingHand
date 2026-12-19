@@ -131,8 +131,8 @@ export function GalleryAdminPanel({ images }: { images: AdminGalleryImage[] }) {
         </div>
         {images.length === 0 ? (
           <p className="px-5 py-8 text-sm text-slate-400">
-            No uploaded images yet. The homepage is showing the current field
-            photos until you add new ones.
+            No uploaded images yet. Add field photos here to show them on the
+            homepage gallery.
           </p>
         ) : (
           <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
