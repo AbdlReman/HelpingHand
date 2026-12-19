@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { DonateForm } from "@/components/DonateForm";
 import { IMAGES } from "@/lib/images";
@@ -64,6 +65,9 @@ export function HeroQuickDonate() {
                 education, healthcare, and food support for families across
                 Pakistan.
               </p>
+              <Link href="/volunteer" className="btn-outline-dark mt-6 bg-white">
+                Become a Volunteer
+              </Link>
             </div>
           </div>
         </div>
