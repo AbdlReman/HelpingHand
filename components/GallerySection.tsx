@@ -1,10 +1,19 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GalleryItem } from "@/lib/gallery";
 
-export function GallerySection({ images }: { images: GalleryItem[] }) {
+export function GallerySection({
+  images,
+  showIntro = true,
+  viewAllHref,
+}: {
+  images: GalleryItem[];
+  showIntro?: boolean;
+  viewAllHref?: string;
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const isOpen = activeIndex !== null;
   const activeImage = isOpen ? images[activeIndex] : null;
@@ -38,20 +47,22 @@ export function GallerySection({ images }: { images: GalleryItem[] }) {
     <>
       <section className="bg-cream/70 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
-              Gallery
-            </p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
-              Moments from the field
-            </h2>
-            <p className="mt-3 text-muted">
-              A glimpse of our community work, volunteers, and families we serve.
-              Click any photo to view full screen.
-            </p>
-          </div>
+          {showIntro && (
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-bold tracking-[0.18em] text-gold uppercase">
+                Gallery
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-forest-deep sm:text-4xl">
+                Moments from the field
+              </h2>
+              <p className="mt-3 text-muted">
+                A glimpse of our community work, volunteers, and families we serve.
+                Click any photo to view full screen.
+              </p>
+            </div>
+          )}
 
-          <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div className={`${showIntro ? "mt-12" : ""} grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4`}>
             {images.map((image, index) => (
               <button
                 key={`${image.src}-${index}`}
@@ -74,6 +85,14 @@ export function GallerySection({ images }: { images: GalleryItem[] }) {
               </button>
             ))}
           </div>
+
+          {viewAllHref && (
+            <div className="mt-10 text-center">
+              <Link href={viewAllHref} className="btn-outline-dark">
+                View Gallery
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

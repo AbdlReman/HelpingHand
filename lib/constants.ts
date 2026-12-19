@@ -130,6 +130,7 @@ export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/donate", label: "Donate" },
   { href: "/contact", label: "Contact" },

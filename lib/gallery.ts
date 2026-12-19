@@ -7,26 +7,40 @@ export type GalleryItem = {
   alt: string;
 };
 
-export async function getHomepageGallery(): Promise<GalleryItem[]> {
-  "use cache";
-  cacheLife("max");
-  cacheTag("gallery");
+function toGalleryItem(
+  doc: { url: string; alt?: string },
+  index: number,
+): GalleryItem {
+  return {
+    src: doc.url,
+    alt:
+      doc.alt?.trim() ||
+      `The Helping Hand Community field work photo ${index + 1}`,
+  };
+}
 
+async function loadGalleryImages(limit?: number): Promise<GalleryItem[]> {
   try {
     await connectDB();
-    const docs = await GalleryImage.find()
-      .sort({ createdAt: -1 })
-      .limit(6)
-      .lean();
-
-    return docs.map((doc, index) => ({
-      src: doc.url,
-      alt:
-        doc.alt?.trim() ||
-        `The Helping Hand Community field work photo ${index + 1}`,
-    }));
+    const query = GalleryImage.find().sort({ createdAt: -1 });
+    const docs = await (limit ? query.limit(limit) : query).lean();
+    return docs.map(toGalleryItem);
   } catch (err) {
     console.error("Gallery load error:", err);
     return [];
   }
+}
+
+export async function getHomepageGallery(): Promise<GalleryItem[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("gallery");
+  return loadGalleryImages(6);
+}
+
+export async function getGalleryImages(): Promise<GalleryItem[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("gallery");
+  return loadGalleryImages();
 }

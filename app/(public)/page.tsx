@@ -379,7 +379,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <GallerySection images={galleryImages} />
+      <GallerySection images={galleryImages} viewAllHref="/gallery" />
 
       {/* Projects */}
       <section className="bg-white py-16 sm:py-20">

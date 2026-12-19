@@ -31,6 +31,7 @@ async function requireAdmin() {
 function refreshGallery() {
   updateTag("gallery");
   revalidatePath("/");
+  revalidatePath("/gallery");
   revalidatePath("/admin");
 }
 
